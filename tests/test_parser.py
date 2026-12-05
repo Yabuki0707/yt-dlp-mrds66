@@ -1,0 +1,222 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+# Load the parser straight from the source tree. Importing it as a package can be
+# hijacked by yt-dlp's plugin finder, which prefers plugins installed under the
+# user's config directory over the checkout being tested.
+_PARSER_PATH = Path(__file__).resolve().parents[1] / 'yt_dlp_plugins' / 'extractor' / '_mrds_parser.py'
+_spec = importlib.util.spec_from_file_location('_mrds_parser_under_test', _PARSER_PATH)
+assert _spec and _spec.loader
+_parser = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = _parser
+_spec.loader.exec_module(_parser)
+
+PageParseError = _parser.PageParseError
+_clean_document_title = _parser._clean_document_title
+_iso_duration_seconds = _parser._iso_duration_seconds
+parse_page = _parser.parse_page
+
+
+def _config(h264: str | None = 'https://hls.example/a.m3u8?auth_key=1',
+            h265: str | None = 'https://hls.example/b.m3u8?auth_key=2') -> dict:
+    config: dict = {'live': False}
+    if h264:
+        config['video'] = {'url': h264, 'type': 'hls'}
+    if h265:
+        config['video_h265'] = {'url': h265, 'type': 'hls'}
+    return config
+
+
+def _player(config: dict | str, *, video_id: str = '200543001',
+            title: str = '播放器标题', tags: str = '推特,福利姬',
+            quote: str = "'") -> str:
+    raw = config if isinstance(config, str) else json.dumps(config, ensure_ascii=False)
+    if quote == "'":
+        raw = raw.replace("'", '&#39;')
+        return (
+            f'<div class="dplayer" data-video_id="{video_id}" '
+            f'data-video_title="{title}" data-video_tag_name="{tags}" '
+            f"data-config='{raw}'></div>"
+        )
+    raw = raw.replace('"', '&quot;')
+    return (
+        f'<div class="dplayer" data-video_id="{video_id}" '
+        f'data-video_title="{title}" data-video_tag_name="{tags}" '
+        f'data-config="{raw}"></div>'
+    )
+
+
+def _video_object(name: str = 'JSON-LD 标题', **overrides) -> dict:
+    obj = {
+        '@type': 'VideoObject',
+        'name': name,
+        'duration': 'PT11M38S',
+        'uploadDate': '2026-11-06T00:30:00+07:00',
+        'thumbnailUrl': ['https://img.example/cover.jpg'],
+        'description': 'JSON-LD 描述',
+    }
+    obj.update(overrides)
+    return obj
+
+
+def _page(players: list[str], *, video_objects: list[dict] | None = None,
+          title: str = '测试视频 - 每日大赛', metas: dict | None = None) -> str:
+    graph = [{'@type': 'WebPage', 'name': '页面'}, *(video_objects or [])]
+    ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)
+    meta_html = ''.join(f'<meta property="{key}" content="{value}">' for key, value in (metas or {}).items())
+    return (
+        f'<html><head><title>{title}</title>{meta_html}'
+        f'<script type="application/ld+json">{ld}</script></head>'
+        f'<body>{"".join(players)}</body></html>'
+    )
+
+
+def test_single_video() -> None:
+    page = _page(
+        [_player(_config())],
+        video_objects=[_video_object()],
+        metas={'og:description': 'OG 描述', 'og:image': 'https://img.example/og.jpg'},
+    )
+
+    info = parse_page(page, '200543')
+
+    assert info.title == '测试视频'
+    assert info.description == 'OG 描述'
+    assert len(info.entries) == 1
+    entry = info.entries[0]
+    assert entry.video_id == '200543001'
+    assert entry.title == 'JSON-LD 标题'
+    assert entry.h264_url == 'https://hls.example/a.m3u8?auth_key=1'
+    assert entry.h265_url == 'https://hls.example/b.m3u8?auth_key=2'
+    assert entry.thumbnail == 'https://img.example/cover.jpg'
+    assert entry.duration == 698
+    assert entry.timestamp == int(datetime.fromisoformat('2026-11-06T00:30:00+07:00').timestamp())
+    assert entry.tags == ('推特', '福利姬')
+
+
+def test_multiple_players_pair_video_objects_by_order() -> None:
+    page = _page(
+        [
+            _player(_config(), video_id='200543001', title='第一段'),
+            _player(_config(), video_id='200543002', title='第二段'),
+        ],
+        video_objects=[_video_object('第一段 JSON-LD'), _video_object('第二段 JSON-LD')],
+    )
+
+    info = parse_page(page, '200543')
+
+    assert [entry.video_id for entry in info.entries] == ['200543001', '200543002']
+    assert [entry.title for entry in info.entries] == ['第一段 JSON-LD', '第二段 JSON-LD']
+
+
+def test_multiple_players_without_video_objects_use_player_titles() -> None:
+    page = _page([
+        _player(_config(), video_id='1', title='第一段'),
+        _player(_config(), video_id='2', title='第二段'),
+    ])
+
+    info = parse_page(page, '200543')
+
+    assert [entry.title for entry in info.entries] == ['第一段', '第二段']
+
+
+def test_broken_config_is_skipped_when_another_is_valid() -> None:
+    page = _page([
+        _player('not json', video_id='broken'),
+        _player(_config(), video_id='200543001'),
+    ])
+
+    info = parse_page(page, '200543')
+
+    assert len(info.entries) == 1
+    assert info.entries[0].video_id == '200543001'
+
+
+def test_all_configs_broken_raises() -> None:
+    page = _page([_player('not json'), _player('[]')])
+
+    with pytest.raises(PageParseError, match='所有视频配置都无法解析'):
+        parse_page(page, '200543')
+
+
+def test_missing_player_raises() -> None:
+    with pytest.raises(PageParseError, match='没有找到视频播放器'):
+        parse_page('<html><body><p>普通页面</p></body></html>', '1')
+
+
+def test_double_quoted_data_config() -> None:
+    page = _page([_player(_config(), quote='"')], video_objects=[_video_object()])
+
+    info = parse_page(page, '200543')
+
+    assert info.entries[0].h264_url == 'https://hls.example/a.m3u8?auth_key=1'
+
+
+def test_video_id_falls_back_to_page_id() -> None:
+    player = (
+        '<div class="dplayer" data-config=\''
+        + json.dumps(_config())
+        + "'></div>"
+    )
+    page = _page([player], video_objects=[_video_object()])
+
+    info = parse_page(page, '200543')
+
+    assert info.entries[0].video_id == '200543-1'
+
+
+def test_unsafe_video_id_falls_back_to_page_id() -> None:
+    player = (
+        '<div class="dplayer" data-video_id="../../evil" data-config=\''
+        + json.dumps(_config())
+        + "'></div>"
+    )
+    page = _page([player], video_objects=[_video_object()])
+
+    info = parse_page(page, '200543')
+
+    assert info.entries[0].video_id == '200543-1'
+
+
+def test_missing_optional_metadata_falls_back_to_player_and_og() -> None:
+    page = _page(
+        [_player(_config(), title='播放器标题')],
+        metas={'og:description': 'OG 描述', 'og:image': 'https://img.example/og.jpg'},
+        title='页面标题 - 每日大赛',
+    )
+
+    info = parse_page(page, '200543')
+
+    entry = info.entries[0]
+    assert entry.title == '播放器标题'
+    assert entry.description == 'OG 描述'
+    assert entry.thumbnail == 'https://img.example/og.jpg'
+    assert entry.duration is None
+    assert entry.timestamp is None
+
+
+def test_title_suffix_is_stripped() -> None:
+    assert _clean_document_title('标题 - 每日大赛') == '标题'
+    assert _clean_document_title('标题 | 每日大赛') == '标题'
+    assert _clean_document_title('标题 - 别的站') == '标题 - 别的站'
+
+
+@pytest.mark.parametrize(('value', 'expected'), [
+    ('PT11M38S', 698),
+    ('PT30S', 30),
+    ('PT1H2M3S', 3723),
+    ('P1DT2H', 93600),
+    ('PT0S', 0),
+    ('PT1.5S', 1),
+    ('11:38', None),
+    (None, None),
+])
+def test_iso_duration_seconds(value, expected) -> None:
+    assert _iso_duration_seconds(value) == expected
