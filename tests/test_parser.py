@@ -101,7 +101,7 @@ def test_single_video() -> None:
     assert entry.tags == ('推特', '福利姬')
 
 
-def test_multiple_players_pair_video_objects_by_order() -> None:
+def test_multiple_players_use_player_titles() -> None:
     page = _page(
         [
             _player(_config(), video_id='200543001', title='第一段'),
@@ -113,7 +113,8 @@ def test_multiple_players_pair_video_objects_by_order() -> None:
     info = parse_page(page, '200543')
 
     assert [entry.video_id for entry in info.entries] == ['200543001', '200543002']
-    assert [entry.title for entry in info.entries] == ['第一段 JSON-LD', '第二段 JSON-LD']
+    # Page-level JSON-LD cannot be paired reliably with several players.
+    assert [entry.title for entry in info.entries] == ['第一段', '第二段']
 
 
 def test_multiple_players_without_video_objects_use_player_titles() -> None:
@@ -137,6 +138,8 @@ def test_broken_config_is_skipped_when_another_is_valid() -> None:
 
     assert len(info.entries) == 1
     assert info.entries[0].video_id == '200543001'
+    assert info.player_count == 2
+    assert info.errors
 
 
 def test_all_configs_broken_raises() -> None:
@@ -220,3 +223,98 @@ def test_title_suffix_is_stripped() -> None:
 ])
 def test_iso_duration_seconds(value, expected) -> None:
     assert _iso_duration_seconds(value) == expected
+
+def test_long_title_does_not_hang() -> None:
+    import time
+
+    title = 'a' + ' ' * 100_000 + 'b'
+    page = _page([_player(_config())], video_objects=[_video_object()], title=title)
+    started = time.monotonic()
+    info = parse_page(page, '200543')
+    assert time.monotonic() - started < 1.0
+    assert info.entries
+
+
+def test_duration_and_date_are_bounded() -> None:
+    page = _page(
+        [_player(_config())],
+        video_objects=[_video_object(
+            duration='PT' + '9' * 400 + 'S',
+            uploadDate='0001-01-01T00:00:00',
+        )],
+    )
+
+    info = parse_page(page, '200543')
+
+    assert info.entries[0].duration is None
+    assert info.entries[0].timestamp is None
+
+
+def test_deep_json_does_not_crash() -> None:
+    deep = '[' * 20_000 + ']' * 20_000
+    page = _page([_player(_config())], video_objects=[])
+    page = page.replace('</head>', f'<script type="application/ld+json">{deep}</script></head>')
+
+    info = parse_page(page, '200543')
+
+    assert info.entries
+
+
+def test_private_media_url_is_rejected() -> None:
+    page = _page(
+        [_player(_config(h264='http://127.0.0.1:9/x.m3u8', h265=None))],
+        video_objects=[_video_object()],
+    )
+
+    info = parse_page(page, '200543')
+
+    assert info.entries[0].h264_url is None
+
+
+def test_javascript_thumbnail_is_rejected() -> None:
+    page = _page(
+        [_player(_config())],
+        video_objects=[_video_object(thumbnailUrl=['javascript:alert(1)'])],
+    )
+
+    info = parse_page(page, '200543')
+
+    assert info.entries[0].thumbnail is None
+
+
+def test_duplicate_data_config_keeps_first() -> None:
+    first = json.dumps(_config(h264='https://hls.example/first.m3u8', h265=None))
+    second = json.dumps(_config(h264='https://hls.example/second.m3u8', h265=None))
+    player = (
+        "<div class=\"dplayer\" data-video_id=\"1\" data-config='" + first + "' "
+        "data-config='" + second + "'></div>"
+    )
+    page = _page([player], video_objects=[_video_object()])
+
+    info = parse_page(page, '200543')
+
+    assert info.entries[0].h264_url == 'https://hls.example/first.m3u8'
+
+
+def test_class_is_case_insensitive() -> None:
+    player = (
+        "<div class=\"DPlayer\" data-video_id=\"1\" data-config='"
+        + json.dumps(_config())
+        + "'></div>"
+    )
+    page = _page([player], video_objects=[_video_object()])
+
+    info = parse_page(page, '200543')
+
+    assert info.entries
+
+
+def test_tags_split_on_chinese_comma() -> None:
+    page = _page(
+        [_player(_config(), tags='推特，福利姬,足控')],
+        video_objects=[_video_object()],
+    )
+
+    info = parse_page(page, '200543')
+
+    assert info.entries[0].tags == ('推特', '福利姬', '足控')
