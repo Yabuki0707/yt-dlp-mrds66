@@ -2,19 +2,29 @@
 # Installs the plugin for Captae's bundled download engine and verifies it through Captae.
 #
 #   bash ./scripts/install-captae.sh
+#   curl -fsSL https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-captae.sh | bash
 #   bash ./scripts/install-captae.sh --uninstall
-#   bash ./scripts/install-captae.sh --captae /path/to/captae
+#
+# The curl form works from any directory: when there is no checkout next to
+# the script, the plugin files are fetched from the repository.
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")/.." 2>/dev/null && pwd || pwd)"
 SOURCE="$ROOT/yt_dlp_plugins"
-PACKAGE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/yt-dlp/plugins/yt-dlp-mrds66"
+REMOTE_BASE="https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/yt_dlp_plugins"
+if [ "$(uname -s)" = "Darwin" ]; then
+    CONFIG_ROOT="$HOME/Library/Application Support/yt-dlp"
+else
+    CONFIG_ROOT="${XDG_CONFIG_HOME:-$HOME/.config}/yt-dlp"
+fi
+PACKAGE_DIR="$CONFIG_ROOT/plugins/yt-dlp-mrds66"
 TARGET="$PACKAGE_DIR/yt_dlp_plugins"
 PROBE_URL="https://www.mrds66.com/archives/200543/"
 
 UNINSTALL=0
 SKIP_VERIFY=0
+REMOTE=0
 CAPTAE=""
 
 while [ $# -gt 0 ]; do
@@ -44,9 +54,14 @@ if [ "$UNINSTALL" -eq 1 ]; then
     exit 0
 fi
 
-if [ ! -d "$SOURCE" ]; then
-    echo "Cannot find $SOURCE. Run this script from the repository checkout." >&2
-    exit 1
+if [ ! -f "$SOURCE/extractor/mrds66.py" ]; then
+    bold "Fetching plugin files"
+    REMOTE=1
+    SOURCE="$(mktemp -d)"
+    for file in __init__.py extractor/__init__.py extractor/mrds66.py extractor/_mrds_parser.py; do
+        mkdir -p "$SOURCE/$(dirname "$file")"
+        curl -fsSL "$REMOTE_BASE/$file" -o "$SOURCE/$file"
+    done
 fi
 
 bold "Installing plugin for Captae"
@@ -54,6 +69,7 @@ mkdir -p "$TARGET"
 find "$TARGET" -mindepth 1 -delete
 cp -R "$SOURCE/." "$TARGET/"
 find "$TARGET" -type d -name __pycache__ -prune -exec rm -rf {} +
+if [ "$REMOTE" -eq 1 ]; then rm -rf "$SOURCE"; fi
 
 if [ -z "$CAPTAE" ]; then
     for candidate in \

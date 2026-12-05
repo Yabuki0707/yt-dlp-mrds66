@@ -1,8 +1,11 @@
 # Installs the plugin for Captae's bundled download engine and verifies it through Captae.
 #
 #   powershell -ExecutionPolicy Bypass -File .\scripts\install-captae.ps1
+#   irm https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-captae.ps1 | iex
 #   powershell -ExecutionPolicy Bypass -File .\scripts\install-captae.ps1 -Uninstall
-#   powershell -ExecutionPolicy Bypass -File .\scripts\install-captae.ps1 -CaptaePath "C:\path\to\captae.exe"
+#
+# The one-line form works from any directory: when there is no checkout next to
+# the script, the plugin files are fetched from the repository.
 
 [CmdletBinding()]
 param(
@@ -14,8 +17,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$Root = Split-Path -Parent $PSScriptRoot
-$Source = Join-Path $Root 'yt_dlp_plugins'
+$RemoteBase = 'https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/yt_dlp_plugins'
+$PluginFiles = @(
+    '__init__.py',
+    'extractor/__init__.py',
+    'extractor/mrds66.py',
+    'extractor/_mrds_parser.py'
+)
 $PluginsRoot = Join-Path $env:APPDATA 'yt-dlp\plugins'
 $PackageDir = Join-Path $PluginsRoot 'yt-dlp-mrds66'
 $Target = Join-Path $PackageDir 'yt_dlp_plugins'
@@ -44,8 +52,16 @@ if ($Uninstall) {
     exit 0
 }
 
-if (-not (Test-Path $Source)) {
-    throw "Cannot find $Source. Run this script from the repository checkout."
+$Source = if ($PSScriptRoot) { Join-Path (Split-Path -Parent $PSScriptRoot) 'yt_dlp_plugins' } else { '' }
+$IsRemote = -not $Source -or -not (Test-Path (Join-Path $Source 'extractor\mrds66.py'))
+if ($IsRemote) {
+    Write-Step 'Fetching plugin files'
+    $Source = Join-Path ([System.IO.Path]::GetTempPath()) ('yt-dlp-mrds66-' + [guid]::NewGuid().ToString('N'))
+    foreach ($file in $PluginFiles) {
+        $destination = Join-Path $Source ($file -replace '/', '\')
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
+        Invoke-WebRequest -Uri "$RemoteBase/$file" -OutFile $destination -UseBasicParsing
+    }
 }
 
 Write-Step "Installing plugin for Captae"
@@ -56,6 +72,9 @@ if (Test-Path $Target) {
 Copy-Item -Path $Source -Destination $Target -Recurse -Force
 Get-ChildItem -Path $Target -Recurse -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue |
     Remove-Item -Recurse -Force
+if ($IsRemote) {
+    Remove-Item -Recurse -Force $Source -ErrorAction SilentlyContinue
+}
 
 $captae = Find-Captae
 if (-not $captae) {
