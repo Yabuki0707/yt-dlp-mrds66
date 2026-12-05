@@ -13,8 +13,17 @@ from ._mrds_parser import PageParseError, VideoEntry, parse_page
 
 class Mrds66IE(InfoExtractor):
     IE_NAME = 'mrds66'
-    IE_DESC = '每日大赛 (mrds66.com)'
-    _VALID_URL = r'https?://(?:[\w-]+\.)?(?:mrds66|mrds)\.[a-z]{2,6}/(?:archives|video)/(?P<id>\d+)'
+    IE_DESC = '每日大赛 (任意镜像域名)'
+    # 站点会换随机域名，不能靠域名白名单。匹配常见的文章路径，再用页面特征确认。
+    _VALID_URL = r'https?://[^/]+/(?:archives|video)/(?P<id>\d{4,})(?:[/?#]|$)'
+
+    @staticmethod
+    def _is_target_page(webpage: str) -> bool:
+        return (
+            'data-config' in webpage
+            and 'dplayer' in webpage
+            and ('Mirages' in webpage or 'THEME_VERSION' in webpage)
+        )
 
     _TESTS = [{
         'url': 'https://www.mrds66.com/archives/200543/?t=1',
@@ -101,12 +110,28 @@ class Mrds66IE(InfoExtractor):
             info['tags'] = list(entry.tags)
         return info
 
+    def _generic_fallback(self, url: str):
+        return self._downloader.get_info_extractor('Generic').extract(url)
+
     def _real_extract(self, url: str):
         page_id = self._match_id(url)
+        try:
+            webpage = self._download_page(url, page_id)
+        except ExtractorError:
+            return self._generic_fallback(url)
+
+        if not self._is_target_page(webpage):
+            self.write_debug('页面不是每日大赛，交给通用提取器')
+            return self._generic_fallback(url)
+
         entries: list[dict] = []
 
         for attempt in range(2):
-            webpage = self._download_page(url, page_id)
+            if attempt:
+                try:
+                    webpage = self._download_page(url, page_id)
+                except ExtractorError:
+                    break
             try:
                 page = parse_page(webpage, page_id)
             except PageParseError as exc:

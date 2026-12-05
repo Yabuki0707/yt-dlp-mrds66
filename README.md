@@ -1,6 +1,6 @@
 # yt-dlp-mrds66
 
-给 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 用的 `mrds66.com`（每日大赛）extractor 插件。装上之后，直接把文章页链接丢给 yt-dlp 或 Captae，它会自己从页面里取出 m3u8 并下载成 mp4。
+给 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 用的每日大赛 extractor 插件，Captae 的自带下载引擎直接可用。装上之后，把文章页链接丢给 yt-dlp 或 Captae，它会自己从页面里取出 m3u8 并下载成 mp4。站点换随机域名也不用改。
 
 ## 它解决什么
 
@@ -93,7 +93,7 @@ Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "18.64.67.50 www.mrds66
 
 ## 限制
 
-- 只匹配 `mrds66.*` 和 `mrds.*` 域名下的 `/archives/<id>`、`/video/<id>` 页面。站点换到全新域名时需要改 `_VALID_URL`。
+- 匹配任意域名下的 `/archives/<id>`、`/video/<id>` 路径，抓页面后用页面特征确认是不是每日大赛；不是就交回 yt-dlp 的通用提取器。站点换随机域名不需要改插件。
 - h265 流默认排在 h264 之后，避免播放器不兼容。
 - 页面结构是私有主题（Mirages）生成的，改版后 `data-config` 可能变形；解析失败会给出明确报错。
 
