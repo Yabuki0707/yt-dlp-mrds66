@@ -1,158 +1,110 @@
 # yt-dlp-mrds66
 
-给 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 用的每日大赛 extractor 插件，Captae 的自带下载引擎直接可用。装上之后，把文章页链接丢给 yt-dlp 或 Captae，它会自己从页面里取出 m3u8 并下载成 mp4。站点换随机域名也不用改。
+> **深夜好不容易翻到想收藏的宝藏，结果粘贴进下载器直接报错 `Unsupported URL`？**  
+> 域名隔三差五就换、直链几分钟过期、手动 F12 抓 m3u8 抓到兴致全无——兄弟们晚上的刚需，不该卡在工具上。  
+> 一份不到 20KB 的零侵入扩展，让 **Captae** 与 **yt-dlp** 直接认出每日大赛与它的随机镜像域名，粘贴链接、一键落盘成完整 MP4，省心又低调。
 
-## 它解决什么
+---
 
-页面本身不暴露 mp4，播放器配置藏在 `div.dplayer` 的 `data-config` 属性里，里面是 h264 和 h265 两路 HLS 地址，带有时效签名。yt-dlp 自带的 generic extractor 不认识这个页面结构，会报 `Unsupported URL`。插件做三件事：
+## 为什么做这个插件
 
-1. 回源抓页面（绕开 CDN 缓存里过期的签名）；
-2. 从 `data-config` 和 JSON-LD 里取出标题、时长、封面、标签和两路 m3u8；
-3. 交给 yt-dlp 原生的 HLS 下载器处理 AES-128 解密、分片合并和 remux。
+这类私有主题站点通常不直接暴露视频文件，而是把带有短时效签名的 H.264 / HEVC 两路 HLS 地址藏在 `div.dplayer` 的 `data-config` 属性里，且前端页面受 CDN 缓存影响极易拿到过期签名，导致 yt-dlp 默认的通用提取器直接报错。
 
-## 安装
+`yt-dlp-mrds66` 用极简、解耦的方式补齐这条解析链路：
 
-下载或 clone 本项目后，直接双击根目录的 `index.html` 查看一键安装指引，或直接运行根目录对应的安装脚本。
+- **免抓包直下 MP4**：把文章页链接直接丢给 Captae 或 yt-dlp，自动解析播放清单并交给 yt-dlp 原生 HLS 引擎完成解密、分片合并与封装。
+- **自动回源续签**：请求页面时自动绕开 CDN 旧缓存获取最新有效签名；遇到播放地址失效自动重抓页面重试一次。
+- **不绑死域名，不误伤他站**：仅匹配 6 位数字 ID 的 `/archives/<id>` 与 `/video/<id>` 路径，并通过页面播放器指纹二次确认；非目标页面自动无损交回原内置提取器。
+- **H.264 / HEVC 双路任选**：两路清晰度一并提取，默认优先兼容性最好的 H.264，也可按需指定 `-f h265`。
+- **一页多视频 + 完整元数据**：单页多个播放器自动拆成播放列表，同时提取标题、封面、时长、发布时间与标签。
+- **纯用户目录隔离**：不修改 Captae 或 yt-dlp 本体，不影响官方版本更新，卸载只需删掉单个文件夹。
 
-### 给 Captae
+---
 
-Windows：直接双击根目录的 `install-captae.bat`，或在项目根目录的 PowerShell 运行：
+## 快速安装（下载本项目后）
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install-captae.ps1
-```
+先下载并解压本仓库（或 `git clone` 到本地），然后任选以下方式：
 
-macOS / Linux：
+### 方式一：打开本地一键引导页（推荐）
 
-```bash
-bash ./install-captae.sh
-```
+直接双击根目录的 [`index.html`](index.html)，即可在页面内自由切换 **Captae / 独立 yt-dlp** 与 **Windows / macOS & Linux**，一键复制对应的安装、验证、卸载命令或 Agent 托管指令。
 
-脚本会把本目录的 `yt_dlp_plugins` 装进用户级 yt-dlp 插件目录，并用 `captae probe` 自动验证。装完重启 Captae，粘贴文章链接即可。
+### 方式二：直接运行根目录安装脚本
 
-### 给独立 yt-dlp
+**给 Captae 安装：**
+- **Windows**：直接双击根目录的 `install-captae.bat`，或在根目录 PowerShell 运行：
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\install-captae.ps1
+  ```
+- **macOS / Linux**：
+  ```bash
+  bash ./install-captae.sh
+  ```
+- 装完后请**从托盘完全退出并重启 Captae**（清掉内存探测缓存），直接粘贴文章链接即可。
 
-Windows：直接双击根目录的 `install-ytdlp.bat`，或在项目根目录的 PowerShell 运行：
+**给独立 yt-dlp 安装：**
+- **Windows**：直接双击根目录的 `install-ytdlp.bat`，或在根目录 PowerShell 运行：
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\install-ytdlp.ps1
+  ```
+- **macOS / Linux**：
+  ```bash
+  bash ./install-ytdlp.sh
+  ```
+- 也可使用 pip 本地安装：`pip install .`（注意不要与用户插件目录副本并存，否则用户目录副本会优先覆盖）。
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install-ytdlp.ps1
-```
+### 插件目录与卸载
 
-macOS / Linux：
+| 系统 | 插件目录 | 一键卸载 |
+|---|---|---|
+| Windows | `%APPDATA%\yt-dlp\plugins\yt-dlp-mrds66` | `powershell -ExecutionPolicy Bypass -File .\install-captae.ps1 -Uninstall` |
+| macOS | `~/Library/Application Support/yt-dlp/plugins/yt-dlp-mrds66` | `bash ./install-captae.sh --uninstall` |
+| Linux | `${XDG_CONFIG_HOME:-~/.config}/yt-dlp/plugins/yt-dlp-mrds66` | `bash ./install-captae.sh --uninstall` |
 
-```bash
-bash ./install-ytdlp.sh
-```
+---
 
-也可以用 pip 本地安装：
-
-```bash
-pip install .
-```
-
-### 手动安装
-
-把本仓库的 `yt_dlp_plugins` 目录放进一个插件包文件夹，再整个复制到插件目录：
-
-| 平台 | 路径 |
-|---|---|
-| Windows | `%APPDATA%\yt-dlp\plugins\yt-dlp-mrds66\yt_dlp_plugins` |
-| macOS | `~/Library/Application Support/yt-dlp/plugins/yt-dlp-mrds66/yt_dlp_plugins` |
-| Linux | `${XDG_CONFIG_HOME:-~/.config}/yt-dlp/plugins/yt-dlp-mrds66/yt_dlp_plugins` |
-
-也可以放在 yt-dlp 可执行文件旁边的 `yt-dlp-plugins\yt-dlp-mrds66\yt_dlp_plugins`。
-
-Captae 自带的引擎在 `%LOCALAPPDATA%\Captae\yt-dlp\yt-dlp.exe`，上面 Windows 的路径对它同样生效。
-
-pip 安装和手动安装不要同时存在：yt-dlp 会优先加载用户插件目录里的副本，旧版本会盖住新版本。
-
-### 验证
-
-Captae：
+## 常用命令
 
 ```bash
-captae probe "<页面链接>" --json
-# {"ok":true,"site":"Mrds66","title":"...","duration":759}
+# 验证 Captae 识别（输出包含 "site": "Mrds66"）
+captae probe "https://<domain>/archives/123456/" --json
+
+# 验证独立 yt-dlp 加载（输出包含 Extractor Plugins: Mrds66IE）
+yt-dlp --verbose --simulate "https://<domain>/archives/123456/"
+
+# 查看可用格式
+yt-dlp -F "https://<domain>/archives/123456/"
+
+# 指定 H.264（默认）或 H.265（体积更小）
+yt-dlp -f "h264" "https://<domain>/archives/123456/"
+yt-dlp -f "h265" "https://<domain>/archives/123456/"
+
+# 调试：关闭回源刷新参数
+yt-dlp --extractor-args "mrds66:norefresh" "https://<domain>/archives/123456/"
 ```
 
-yt-dlp：
+## 常见问题
 
-```bash
-yt-dlp --verbose --simulate "<页面链接>"
-# [debug] Extractor Plugins: Mrds66IE
-```
+- **为什么 `--list-extractors` 里看不到？**  
+  yt-dlp 的第三方插件不会列在 `--list-extractors` 中，使用 `--verbose` 看到 `Extractor Plugins: Mrds66IE` 即表示已成功加载。
+- **装完 Captae 仍提示无法识别？**  
+  请彻底退出 Captae 再重新打开，不要仅关闭主窗口。
+- **网络连通性或 DNS 异常？**  
+  本插件不修改系统网络或 DNS 配置；请自行通过系统代理、DoH 等常规网络方式处理。
 
-## 用法
-
-```bash
-yt-dlp "https://www.mrds66.com/archives/200543/"
-```
-
-在 Captae 里直接粘贴文章页链接即可，`download` 工具会走同一条链路。
-
-常用参数：
-
-```bash
-# 只列格式，不下载
-yt-dlp -F "<页面链接>"
-
-# 选 h264（兼容性最好，默认优先）
-yt-dlp -f "h264" "<页面链接>"
-
-# 选 h265（体积更小，需要播放器支持 HEVC）
-yt-dlp -f "h265" "<页面链接>"
-
-# 关闭回源参数（调试用）
-yt-dlp --extractor-args "mrds66:norefresh" "<页面链接>"
-```
-
-## 和报告里的四道防护对应
-
-| 防护 | 插件里的处理 |
-|---|---|
-| CDN 缓存导致 `auth_key` 过期 | 默认给页面 URL 追加纳秒级 `t` 参数强制回源；m3u8 失效时自动重抓一次页面 |
-| CloudFront 的 TLS 指纹拦截 | 页面请求自动使用 `chrome` impersonation（yt-dlp 内置 curl_cffi 时生效） |
-| DNS 污染 | 插件不碰 DNS。用系统代理、DoH 或 hosts 指向真实 CloudFront IP 即可 |
-| 数据中心 IP 被封 | 换出口 IP 或走代理，不属于插件职责 |
-
-DNS 污染的手动处理示例（Windows，管理员权限）：
-
-```powershell
-# 先查真实 IP
-curl.exe "https://dns.google/resolve?name=www.mrds66.com&type=A"
-
-# 写入 hosts
-Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "18.64.67.50 www.mrds66.com"
-```
-
-## 限制
-
-- 只匹配 6 位文章 ID 的 `/archives/<id>` 与 `/video/<id>` 路径，抓页面后用页面特征确认是不是每日大赛；不是就交给原本处理该站的提取器。站点换随机域名不需要改插件。
-- h265 流默认排在 h264 之后，避免播放器不兼容。
-- 页面结构是私有主题（Mirages）生成的，改版后 `data-config` 可能变形；解析失败会给出明确报错。
-
-## 本地安装页
-
-- `index.html`：项目根目录的一键安装页，下载项目后直接双击打开即可使用，支持切换 Captae / 独立 yt-dlp 与 Windows / macOS & Linux，并提供对应本地安装脚本、验证命令与 Agent 指令。
-
-也可以起一个本地静态服务预览：
-
-```bash
-python -m http.server 8000
-```
-
-## 测试
+## 开发与测试
 
 ```bash
 pip install -e ".[test]"
-pytest
+pytest                                       # 离线单元测试
+MRDS66_INTEGRATION=1 pytest -m integration   # 联网集成测试
 ```
 
-集成测试需要联网，默认不跑：
+## 免责声明与使用边界
 
-```bash
-pytest -m integration
-```
+- 本项目为纯粹的**开源技术解析研究插件**，仅解析公开页面中的标准播放器配置与 HLS 媒体清单，**不包含任何绕过登录鉴权、付费墙或 DRM 数字版权保护的功能**。
+- 本项目与任何目标站点及运营方均无关联，不提供、不托管、不索引也不分发任何音视频内容。
+- 请仅将本工具用于学习交流或下载您拥有合法权限的内容，并严格遵守所在地区法律法规及目标网站的服务条款；因违规使用产生的一切后果由使用者自行承担。
 
 ## 作者与致谢
 
