@@ -12,50 +12,42 @@
 
 ## 安装
 
-两种宿主，各有一个一键脚本。插件本体相同，区别只在检测和验证的对象。
+下载或 clone 本项目后，直接双击根目录的 `index.html` 查看一键安装指引，或直接运行根目录对应的安装脚本。
 
 ### 给 Captae
 
-一行命令，不用 clone：
+Windows：直接双击根目录的 `install-captae.bat`，或在项目根目录的 PowerShell 运行：
 
 ```powershell
-irm https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-captae.ps1 | iex
+powershell -ExecutionPolicy Bypass -File .\install-captae.ps1
 ```
 
 macOS / Linux：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-captae.sh | bash
+bash ./install-captae.sh
 ```
 
-从 checkout 运行也可以：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-captae.ps1
-```
-
-```bash
-bash ./scripts/install-captae.sh
-```
-
-脚本会自动找到 Captae 自带的下载引擎，把插件装进它的插件目录，然后用 `captae probe` 验证。装完重启 Captae，粘贴文章链接即可。
+脚本会把本目录的 `yt_dlp_plugins` 装进用户级 yt-dlp 插件目录，并用 `captae probe` 自动验证。装完重启 Captae，粘贴文章链接即可。
 
 ### 给独立 yt-dlp
 
+Windows：直接双击根目录的 `install-ytdlp.bat`，或在项目根目录的 PowerShell 运行：
+
 ```powershell
-irm https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-ytdlp.ps1 | iex
+powershell -ExecutionPolicy Bypass -File .\install-ytdlp.ps1
 ```
 
 macOS / Linux：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-ytdlp.sh | bash
+bash ./install-ytdlp.sh
 ```
 
-也可以用 pip：
+也可以用 pip 本地安装：
 
 ```bash
-pip install git+https://github.com/Yabuki0707/yt-dlp-mrds66
+pip install .
 ```
 
 ### 手动安装
@@ -139,15 +131,14 @@ Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "18.64.67.50 www.mrds66
 - h265 流默认排在 h264 之后，避免播放器不兼容。
 - 页面结构是私有主题（Mirages）生成的，改版后 `data-config` 可能变形；解析失败会给出明确报错。
 
-## 本地页面
+## 本地安装页
 
-- `site/index.html`：Captae 版介绍和一键注入命令。
-- `site/ytdlp.html`：独立 yt-dlp 版介绍、pip 安装和命令用法。
+- `index.html`：项目根目录的一键安装页，下载项目后直接双击打开即可使用，支持切换 Captae / 独立 yt-dlp 与 Windows / macOS & Linux，并提供对应本地安装脚本、验证命令与 Agent 指令。
 
-直接双击打开，或者起一个本地静态服务：
+也可以起一个本地静态服务预览：
 
 ```bash
-python -m http.server -d site 8000
+python -m http.server 8000
 ```
 
 ## 测试
@@ -162,6 +153,11 @@ pytest
 ```bash
 pytest -m integration
 ```
+
+## 作者与致谢
+
+- 作者：**Yabuki77**
+- 由 **gemini4neon + deepseek v4.1flash1017** 联合开发
 
 ## License
 

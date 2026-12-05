@@ -54,10 +54,14 @@ class Mrds66IE(InfoExtractor):
     @staticmethod
     def _cache_bust(url: str) -> str:
         stamp = str(time.time_ns())
-        if _CACHE_BUST_RE.search(url):
-            return _CACHE_BUST_RE.sub(rf'\1t={stamp}', url, count=1)
-        separator = '&' if '?' in url else '?'
-        return f'{url}{separator}t={stamp}'
+        parts = urllib.parse.urlsplit(url)
+        if _CACHE_BUST_RE.search(f'?{parts.query}'):
+            query = _CACHE_BUST_RE.sub(rf'\1t={stamp}', f'?{parts.query}', count=1)[1:]
+        elif parts.query:
+            query = f'{parts.query}&t={stamp}'
+        else:
+            query = f't={stamp}'
+        return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))
 
     @staticmethod
     def _is_target_page(webpage: str) -> bool:
@@ -88,11 +92,13 @@ class Mrds66IE(InfoExtractor):
             if key in (self.ie_key(), 'Generic'):
                 continue
             try:
-                if extractor.suitable(url):
-                    self.write_debug(f'交给 {key}')
-                    return extractor.extract(url)
+                matched = extractor.suitable(url)
             except Exception as exc:
-                self.write_debug(f'{key} 无法接手: {exc}')
+                self.write_debug(f'{key}.suitable 失败: {exc}')
+                continue
+            if matched:
+                self.write_debug(f'交给 {key}')
+                return self._downloader.get_info_extractor(key).extract(url)
         return self._downloader.get_info_extractor('Generic').extract(url)
 
     def _extract_formats(self, entry: VideoEntry, page_url: str) -> list[dict]:

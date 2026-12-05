@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Installs the plugin for Captae's bundled download engine and verifies it through Captae.
 #
-#   bash ./scripts/install-captae.sh
-#   curl -fsSL https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-captae.sh | bash
-#   bash ./scripts/install-captae.sh --uninstall
+#   bash ./install-captae.sh
+#   bash ./install-captae.sh --uninstall
+#   curl -fsSL https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/install-captae.sh | bash
 #
 # The curl form works from any directory: when there is no checkout next to
 # the script, the plugin files are fetched from the repository.
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")/.." 2>/dev/null && pwd || pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" 2>/dev/null && pwd || pwd)"
 SOURCE="$ROOT/yt_dlp_plugins"
 REMOTE_BASE="https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/yt_dlp_plugins"
 if [ "$(uname -s)" = "Darwin" ]; then
@@ -27,13 +27,29 @@ SKIP_VERIFY=0
 REMOTE=0
 CAPTAE=""
 
+usage() {
+    cat <<'EOF'
+Usage: install-captae.sh [--uninstall] [--skip-verify] [--captae PATH]
+  --uninstall     Remove the installed plugin directory
+  --skip-verify   Skip captae probe verification after installing
+  --captae PATH   Explicit path to the captae executable
+EOF
+}
+
 while [ $# -gt 0 ]; do
     case "$1" in
         --uninstall) UNINSTALL=1; shift ;;
         --skip-verify) SKIP_VERIFY=1; shift ;;
-        --captae) CAPTAE="${2:-}"; shift 2 ;;
+        --captae)
+            if [ $# -lt 2 ] || [ -z "${2:-}" ]; then
+                echo "Missing value for --captae" >&2
+                exit 2
+            fi
+            CAPTAE="$2"
+            shift 2
+            ;;
         -h|--help)
-            sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+            usage
             exit 0
             ;;
         *) echo "Unknown argument: $1" >&2; exit 2 ;;
@@ -72,12 +88,15 @@ find "$TARGET" -type d -name __pycache__ -prune -exec rm -rf {} +
 if [ "$REMOTE" -eq 1 ]; then rm -rf "$SOURCE"; fi
 
 if [ -z "$CAPTAE" ]; then
-    for candidate in \
-        "$(command -v captae 2>/dev/null || true)" \
-        "/Applications/Captae.app/Contents/MacOS/captae" \
-        "/usr/lib/Captae/captae" \
-        "$LOCALAPPDATA/Captae/captae.exe"
-    do
+    candidates=(
+        "$(command -v captae 2>/dev/null || true)"
+        "/Applications/Captae.app/Contents/MacOS/captae"
+        "/usr/lib/Captae/captae"
+    )
+    if [ -n "${LOCALAPPDATA:-}" ]; then
+        candidates+=("$LOCALAPPDATA/Captae/captae.exe")
+    fi
+    for candidate in "${candidates[@]}"; do
         if [ -n "$candidate" ] && [ -x "$candidate" ]; then
             CAPTAE="$candidate"
             break

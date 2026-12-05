@@ -124,7 +124,6 @@ _TITLE_SUFFIXES = (
 )
 _SAFE_ID_RE = re.compile(r'[A-Za-z0-9_-]{1,64}')
 _TAG_SPLIT_RE = re.compile(r'[,，]')
-_CACHE_BUST_RE = re.compile(r'([?&])t=[^&]*')
 
 
 def _iter_json_nodes(blocks: list[Any]) -> Iterator[dict[str, Any]]:
