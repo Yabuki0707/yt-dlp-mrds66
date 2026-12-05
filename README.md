@@ -16,13 +16,23 @@
 
 ### 给 Captae
 
+一行命令，不用 clone：
+
 ```powershell
-git clone https://github.com/Yabuki0707/yt-dlp-mrds66
-cd yt-dlp-mrds66
-powershell -ExecutionPolicy Bypass -File .\scripts\install-captae.ps1
+irm https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-captae.ps1 | iex
 ```
 
 macOS / Linux：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-captae.sh | bash
+```
+
+从 checkout 运行也可以：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-captae.ps1
+```
 
 ```bash
 bash ./scripts/install-captae.sh
@@ -33,13 +43,13 @@ bash ./scripts/install-captae.sh
 ### 给独立 yt-dlp
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ytdlp.ps1
+irm https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-ytdlp.ps1 | iex
 ```
 
 macOS / Linux：
 
 ```bash
-bash ./scripts/install-ytdlp.sh
+curl -fsSL https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/scripts/install-ytdlp.sh | bash
 ```
 
 也可以用 pip：
@@ -55,7 +65,8 @@ pip install git+https://github.com/Yabuki0707/yt-dlp-mrds66
 | 平台 | 路径 |
 |---|---|
 | Windows | `%APPDATA%\yt-dlp\plugins\yt-dlp-mrds66\yt_dlp_plugins` |
-| Linux / macOS | `~/.config/yt-dlp/plugins/yt-dlp-mrds66/yt_dlp_plugins` |
+| macOS | `~/Library/Application Support/yt-dlp/plugins/yt-dlp-mrds66/yt_dlp_plugins` |
+| Linux | `${XDG_CONFIG_HOME:-~/.config}/yt-dlp/plugins/yt-dlp-mrds66/yt_dlp_plugins` |
 
 也可以放在 yt-dlp 可执行文件旁边的 `yt-dlp-plugins\yt-dlp-mrds66\yt_dlp_plugins`。
 
@@ -124,7 +135,7 @@ Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "18.64.67.50 www.mrds66
 
 ## 限制
 
-- 匹配任意域名下的 `/archives/<id>`、`/video/<id>` 路径，抓页面后用页面特征确认是不是每日大赛；不是就交回 yt-dlp 的通用提取器。站点换随机域名不需要改插件。
+- 只匹配 6 位文章 ID 的 `/archives/<id>` 与 `/video/<id>` 路径，抓页面后用页面特征确认是不是每日大赛；不是就交给原本处理该站的提取器。站点换随机域名不需要改插件。
 - h265 流默认排在 h264 之后，避免播放器不兼容。
 - 页面结构是私有主题（Mirages）生成的，改版后 `data-config` 可能变形；解析失败会给出明确报错。
 
