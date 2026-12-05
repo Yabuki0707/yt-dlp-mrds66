@@ -12,15 +12,45 @@
 
 ## 安装
 
-### pip
+两种宿主，各有一个一键脚本。插件本体相同，区别只在检测和验证的对象。
+
+### 给 Captae
+
+```powershell
+git clone https://github.com/Yabuki0707/yt-dlp-mrds66
+cd yt-dlp-mrds66
+powershell -ExecutionPolicy Bypass -File .\scripts\install-captae.ps1
+```
+
+macOS / Linux：
+
+```bash
+bash ./scripts/install-captae.sh
+```
+
+脚本会自动找到 Captae 自带的下载引擎，把插件装进它的插件目录，然后用 `captae probe` 验证。装完重启 Captae，粘贴文章链接即可。
+
+### 给独立 yt-dlp
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ytdlp.ps1
+```
+
+macOS / Linux：
+
+```bash
+bash ./scripts/install-ytdlp.sh
+```
+
+也可以用 pip：
 
 ```bash
 pip install git+https://github.com/Yabuki0707/yt-dlp-mrds66
 ```
 
-### 手动（Captae 或便携版 yt-dlp）
+### 手动安装
 
-把本仓库的 `yt_dlp_plugins` 目录放进一个插件包文件夹，再整个复制到 yt-dlp 的插件目录：
+把本仓库的 `yt_dlp_plugins` 目录放进一个插件包文件夹，再整个复制到插件目录：
 
 | 平台 | 路径 |
 |---|---|
@@ -29,22 +59,23 @@ pip install git+https://github.com/Yabuki0707/yt-dlp-mrds66
 
 也可以放在 yt-dlp 可执行文件旁边的 `yt-dlp-plugins\yt-dlp-mrds66\yt_dlp_plugins`。
 
-Captae 自带的 yt-dlp 在 `%LOCALAPPDATA%\Captae\yt-dlp\yt-dlp.exe`，上面 Windows 的路径对它同样生效。放好后重启 Captae。
+Captae 自带的引擎在 `%LOCALAPPDATA%\Captae\yt-dlp\yt-dlp.exe`，上面 Windows 的路径对它同样生效。
 
 pip 安装和手动安装不要同时存在：yt-dlp 会优先加载用户插件目录里的副本，旧版本会盖住新版本。
 
-验证是否加载：
+### 验证
+
+Captae：
 
 ```bash
-yt-dlp --verbose --simulate "https://www.mrds66.com/archives/200543/"
+captae probe "<页面链接>" --json
+# {"ok":true,"site":"Mrds66","title":"...","duration":759}
 ```
 
-输出里应出现 `Plugin directories: ...\plugins\yt-dlp-mrds66\yt_dlp_plugins`，并且不再报 `Unsupported URL`。
-
-用 pip 安装时，插件通过 Python 包路径加载，`--list-extractors` 不会列出插件。用详细输出确认：
+yt-dlp：
 
 ```bash
-yt-dlp --verbose --simulate "<页面链接>" 2>&1 | grep "Extractor Plugins"
+yt-dlp --verbose --simulate "<页面链接>"
 # [debug] Extractor Plugins: Mrds66IE
 ```
 
@@ -96,6 +127,17 @@ Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "18.64.67.50 www.mrds66
 - 匹配任意域名下的 `/archives/<id>`、`/video/<id>` 路径，抓页面后用页面特征确认是不是每日大赛；不是就交回 yt-dlp 的通用提取器。站点换随机域名不需要改插件。
 - h265 流默认排在 h264 之后，避免播放器不兼容。
 - 页面结构是私有主题（Mirages）生成的，改版后 `data-config` 可能变形；解析失败会给出明确报错。
+
+## 本地页面
+
+- `site/index.html`：Captae 版介绍和一键注入命令。
+- `site/ytdlp.html`：独立 yt-dlp 版介绍、pip 安装和命令用法。
+
+直接双击打开，或者起一个本地静态服务：
+
+```bash
+python -m http.server -d site 8000
+```
 
 ## 测试
 

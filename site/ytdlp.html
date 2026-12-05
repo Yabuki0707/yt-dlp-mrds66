@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<script>document.documentElement.classList.add('js');</script>
+<title>每日大赛 · yt-dlp 插件</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav wrap">
+  <a class="brand" href="#top" aria-label="每日大赛 yt-dlp 插件">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2 3 7l9 5 9-5-9-5Z"/>
+      <path d="m3 12 9 5 9-5"/>
+      <path d="m3 17 9 5 9-5"/>
+    </svg>
+    <span>每日大赛 · yt-dlp</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#features">功能</a>
+    <a href="#install">安装</a>
+    <a href="#usage">用法</a>
+    <a href="index.html">Captae 版</a>
+    <a class="ghost" href="https://github.com/Yabuki0707/yt-dlp-mrds66" target="_blank" rel="noreferrer">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      GitHub
+    </a>
+  </nav>
+</header>
+
+<main id="top" class="wrap">
+
+  <section class="hero">
+    <div class="badge"><span class="dot"></span> yt-dlp 插件 · MIT · Windows / macOS / Linux</div>
+    <h1>把每日大赛<br><em>交给 yt-dlp</em></h1>
+    <p class="lede">一个 extractor 插件。装进 yt-dlp 的插件目录，命令行直接下载；Captae 也会自动用上。站点换随机域名不用改插件。</p>
+    <div class="actions">
+      <button class="btn primary" data-copy="git clone https://github.com/Yabuki0707/yt-dlp-mrds66&#10;cd yt-dlp-mrds66&#10;powershell -ExecutionPolicy Bypass -File .\scripts\install-ytdlp.ps1">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        复制安装命令
+      </button>
+      <a class="btn secondary" href="#install">
+        看安装步骤
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+      </a>
+    </div>
+
+    <div class="terminal reveal">
+      <div class="term-bar"><i></i><i></i><i></i><span>powershell</span></div>
+      <pre><code><span class="muted">$</span> powershell -ExecutionPolicy Bypass -File .\scripts\install-ytdlp.ps1
+<span class="ok">==&gt; Installing to %APPDATA%\yt-dlp\plugins\yt-dlp-mrds66</span>
+<span class="ok">Plugin loaded: Mrds66IE</span>
+
+<span class="muted">$</span> yt-dlp -F "https://bean.crkgmdsbd.cc/archives/193439/"
+<span class="cy">h264  mp4  1280x720   H.264</span>
+<span class="cy">h265  mp4  1280x720   HEVC</span>
+
+<span class="muted">$</span> yt-dlp "https://bean.crkgmdsbd.cc/archives/193439/"
+<span class="dim">[mrds66] 193439001: Downloading m3u8 information</span>
+<span class="cy">[info] 193439001: Downloading 1 format(s): h264</span></code></pre>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="section-head">
+      <span class="kicker">FEATURES</span>
+      <h2>把页面翻译成标准格式</h2>
+      <p>插件只负责识别和整理。下载、AES-128 解密、合并、remux，全走 yt-dlp 原生流程。</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal">
+        <div class="icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+        </div>
+        <h3>页面直接识别</h3>
+        <p>读取 <code>div.dplayer</code> 的 <code>data-config</code>，取出 h264 与 h265 两路 m3u8，不模拟点击。</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>
+        </div>
+        <h3>双路清晰度</h3>
+        <p>h264 默认，兼容性最好；h265 排后面，需要 HEVC 时用 <code>-f h265</code>。</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </div>
+        <h3>缓存回源</h3>
+        <p>页面 URL 自动追加纳秒级 <code>t</code> 参数，绕开 CDN 里过期的 <code>auth_key</code>；失效会重抓一次。</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h3>指纹伪装</h3>
+        <p>页面请求自动使用 Chrome impersonation，过 CloudFront 的 TLS 指纹检查。</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        </div>
+        <h3>任意镜像域名</h3>
+        <p>匹配任意域名的 <code>/archives/&lt;id&gt;</code>、<code>/video/&lt;id&gt;</code>，再用页面特征确认，不靠域名白名单。</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M4 4v16"/><path d="M8 16V9M12 16V6M16 16v-4"/></svg>
+        </div>
+        <h3>零侵入</h3>
+        <p>只放一个插件目录，不改 yt-dlp、不装服务。删掉就恢复原样。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="section-head">
+      <span class="kicker">INSTALL</span>
+      <h2>脚本或 pip，任选一种</h2>
+      <p>脚本会自动找 yt-dlp 并验证；pip 安装适合已经用 Python 管环境的人。</p>
+    </div>
+
+    <div class="panel reveal">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="script" role="tab" aria-selected="true">脚本</button>
+        <button class="tab" data-tab="pip" role="tab" aria-selected="false">pip</button>
+      </div>
+
+      <div class="tab-body active" data-panel="script">
+        <ol class="steps">
+          <li class="step">
+            <span class="num">01</span>
+            <div>
+              <h3>拿到仓库</h3>
+              <div class="code">
+                <pre><code>git clone https://github.com/Yabuki0707/yt-dlp-mrds66
+cd yt-dlp-mrds66</code></pre>
+                <button class="copy" data-copy="git clone https://github.com/Yabuki0707/yt-dlp-mrds66&#10;cd yt-dlp-mrds66" aria-label="复制">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="num">02</span>
+            <div>
+              <h3>运行安装脚本</h3>
+              <div class="code">
+                <pre><code># Windows
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ytdlp.ps1
+# macOS / Linux
+bash ./scripts/install-ytdlp.sh</code></pre>
+                <button class="copy" data-copy="powershell -ExecutionPolicy Bypass -File .\scripts\install-ytdlp.ps1" aria-label="复制">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+              <p>卸载加 <code>-Uninstall</code> 或 <code>--uninstall</code>。</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="num">03</span>
+            <div>
+              <h3>验证</h3>
+              <div class="code">
+                <pre><code>yt-dlp --verbose --simulate "https://bean.crkgmdsbd.cc/archives/193439/"
+# [debug] Extractor Plugins: Mrds66IE</code></pre>
+                <button class="copy" data-copy="yt-dlp --verbose --simulate &quot;https://bean.crkgmdsbd.cc/archives/193439/&quot;" aria-label="复制">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="tab-body" data-panel="pip">
+        <ol class="steps">
+          <li class="step">
+            <span class="num">01</span>
+            <div>
+              <h3>安装</h3>
+              <div class="code">
+                <pre><code>pip install git+https://github.com/Yabuki0707/yt-dlp-mrds66</code></pre>
+                <button class="copy" data-copy="pip install git+https://github.com/Yabuki0707/yt-dlp-mrds66" aria-label="复制">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+              <p>pip 安装和手动安装不要同时存在，用户目录里的副本会优先加载。</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="num">02</span>
+            <div>
+              <h3>验证</h3>
+              <div class="code">
+                <pre><code>yt-dlp --verbose --simulate "https://bean.crkgmdsbd.cc/archives/193439/" 2&gt;&amp;1 | grep "Extractor Plugins"
+# [debug] Extractor Plugins: Mrds66IE</code></pre>
+                <button class="copy" data-copy="yt-dlp --verbose --simulate &quot;https://bean.crkgmdsbd.cc/archives/193439/&quot; 2>&amp;1 | grep &quot;Extractor Plugins&quot;" aria-label="复制">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="usage">
+    <div class="section-head">
+      <span class="kicker">USAGE</span>
+      <h2>常用命令</h2>
+      <p>站点会换域名，把示例里的地址换成你手上的文章页即可。</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal">
+        <h3>下载最高画质</h3>
+        <div class="code">
+          <pre><code>yt-dlp "&lt;页面链接&gt;"</code></pre>
+          <button class="copy" data-copy="yt-dlp &quot;&lt;页面链接&gt;&quot;" aria-label="复制">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </article>
+      <article class="card reveal">
+        <h3>指定清晰度</h3>
+        <div class="code">
+          <pre><code>yt-dlp -f h264 "&lt;页面链接&gt;"
+yt-dlp -f h265 "&lt;页面链接&gt;"</code></pre>
+          <button class="copy" data-copy="yt-dlp -f h264 &quot;&lt;页面链接&gt;&quot;" aria-label="复制">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </article>
+      <article class="card reveal">
+        <h3>调试回源</h3>
+        <div class="code">
+          <pre><code>yt-dlp --extractor-args "mrds66:norefresh" "&lt;页面链接&gt;"</code></pre>
+          <button class="copy" data-copy="yt-dlp --extractor-args &quot;mrds66:norefresh&quot; &quot;&lt;页面链接&gt;&quot;" aria-label="复制">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>每日大赛 · yt-dlp 插件 · MIT · 非官方</span>
+    <span>
+      <a href="https://github.com/Yabuki0707/yt-dlp-mrds66" target="_blank" rel="noreferrer">GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/sol1560/Captae" target="_blank" rel="noreferrer">Captae</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/yt-dlp/yt-dlp#plugins" target="_blank" rel="noreferrer">yt-dlp 插件文档</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const text = button.dataset.copy.replace(/&#10;/g, '\n');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      button.classList.add('done');
+      const original = button.innerHTML;
+      if (button.classList.contains('copy')) {
+        button.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      } else {
+        button.textContent = '已复制';
+      }
+      setTimeout(() => {
+        button.classList.remove('done');
+        button.innerHTML = original;
+      }, 1600);
+    });
+  });
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((item) => {
+        item.classList.toggle('active', item === tab);
+        item.setAttribute('aria-selected', item === tab ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-body').forEach((panel) => {
+        panel.classList.toggle('active', panel.dataset.panel === tab.dataset.tab);
+      });
+    });
+  });
+
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    document.querySelectorAll('.reveal').forEach((element) => {
+      const rect = element.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        element.classList.add('in');
+      }
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal:not(.in)').forEach((element) => observer.observe(element));
+  } else {
+    document.querySelectorAll('.reveal').forEach((element) => element.classList.add('in'));
+  }
+</script>
+
+</body>
+</html>

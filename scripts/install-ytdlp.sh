@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Installs or removes the yt-dlp-mrds66 plugin.
+# Installs the plugin for a standalone yt-dlp and verifies it with yt-dlp.
 #
-#   bash ./scripts/install.sh
-#   bash ./scripts/install.sh --uninstall
-#   bash ./scripts/install.sh --yt-dlp /path/to/yt-dlp
+#   bash ./scripts/install-ytdlp.sh
+#   bash ./scripts/install-ytdlp.sh --uninstall
+#   bash ./scripts/install-ytdlp.sh --yt-dlp /path/to/yt-dlp
 
 set -euo pipefail
 
@@ -22,7 +22,7 @@ while [ $# -gt 0 ]; do
         --skip-verify) SKIP_VERIFY=1; shift ;;
         --yt-dlp) YT_DLP="${2:-}"; shift 2 ;;
         -h|--help)
-            sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *) echo "Unknown argument: $1" >&2; exit 2 ;;
@@ -77,5 +77,5 @@ if printf '%s\n' "$output" | grep -q 'Mrds66IE'; then
     exit 0
 fi
 
-warn "Plugin directory installed, but the extractor did not appear in yt-dlp output."
+warn "Plugin installed, but the extractor did not appear in yt-dlp output."
 exit 1
