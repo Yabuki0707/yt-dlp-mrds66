@@ -91,7 +91,10 @@ if [ -z "$CAPTAE" ]; then
     candidates=(
         "$(command -v captae 2>/dev/null || true)"
         "/Applications/Captae.app/Contents/MacOS/captae"
+        "$HOME/Applications/Captae.app/Contents/MacOS/captae"
         "/usr/lib/Captae/captae"
+        "/usr/bin/captae"
+        "$HOME/.local/bin/captae"
     )
     if [ -n "${LOCALAPPDATA:-}" ]; then
         candidates+=("$LOCALAPPDATA/Captae/captae.exe")
@@ -105,8 +108,9 @@ if [ -z "$CAPTAE" ]; then
 fi
 
 if [ -z "$CAPTAE" ]; then
-    warn "Installed, but Captae was not found in the default locations."
-    echo "Verify later with:"
+    warn "Installed, but Captae was not found on this machine."
+    echo "Download Captae: https://github.com/sol1560/Captae/releases/latest"
+    echo "After installing Captae, verify with:"
     echo "  captae probe \"$PROBE_URL\" --json"
     exit 0
 fi

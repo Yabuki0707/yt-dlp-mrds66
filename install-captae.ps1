@@ -35,7 +35,37 @@ function Write-Step([string]$Message) {
 function Find-Captae {
     $candidates = @()
     if ($CaptaePath) { $candidates += $CaptaePath }
-    $candidates += (Join-Path $env:LOCALAPPDATA 'Captae\captae.exe')
+    if ($env:LOCALAPPDATA) {
+        $candidates += (Join-Path $env:LOCALAPPDATA 'Captae\captae.exe')
+        $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\Captae\captae.exe')
+    }
+    if ($env:ProgramFiles) {
+        $candidates += (Join-Path $env:ProgramFiles 'Captae\captae.exe')
+    }
+    $regPaths = @(
+        'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+        'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+        'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    )
+    foreach ($regPath in $regPaths) {
+        $items = Get-ItemProperty -Path $regPath -ErrorAction SilentlyContinue |
+            Where-Object { $_.DisplayName -match 'Captae' }
+        foreach ($item in $items) {
+            if ($item.InstallLocation) {
+                $loc = ([string]$item.InstallLocation).Trim().Trim('"')
+                if ($loc) {
+                    $exe = Join-Path $loc 'captae.exe'
+                    if (Test-Path -LiteralPath $exe) { $candidates += $exe }
+                }
+            }
+            if ($item.DisplayIcon) {
+                $iconPath = (([string]$item.DisplayIcon) -split ',')[0].Trim().Trim('"')
+                if ($iconPath -and (Test-Path -LiteralPath $iconPath) -and ($iconPath -match 'captae\.exe$')) {
+                    $candidates += $iconPath
+                }
+            }
+        }
+    }
     $command = Get-Command 'captae' -ErrorAction SilentlyContinue
     if ($command) { $candidates += $command.Source }
     return $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
@@ -79,8 +109,9 @@ function Invoke-Installer {
 
     $captae = Find-Captae
     if (-not $captae) {
-        Write-Host 'Installed, but Captae was not found in the default location.' -ForegroundColor Yellow
-        Write-Host 'Open Captae once, then verify with:' -ForegroundColor Yellow
+        Write-Host 'Installed, but Captae was not found on this machine.' -ForegroundColor Yellow
+        Write-Host 'Download Captae: https://github.com/sol1560/Captae/releases/latest' -ForegroundColor Gray
+        Write-Host 'After installing Captae, verify with:' -ForegroundColor Yellow
         Write-Host "  captae probe `"$ProbeUrl`" --json" -ForegroundColor Gray
         return 0
     }

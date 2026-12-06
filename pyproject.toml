@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "yt-dlp-mrds66"
-version = "0.1.0"
+version = "1.0.0"
 description = "yt-dlp extractor plugin for mrds66.com (每日大赛)"
 readme = "README.md"
 license = { text = "MIT" }
