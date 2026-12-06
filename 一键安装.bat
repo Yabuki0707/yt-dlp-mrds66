@@ -1,8 +1,5 @@
 @echo off
-setlocal
-if exist "%~dp0install.ps1" (
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -UI %*
-) else (
-    powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Yabuki0707/yt-dlp-mrds66/main/install.ps1 | iex"
-)
+rem mrds66 installer launcher. Starts the local backend and opens the UI window.
+title mrds66 installer
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0installer\server.ps1"
 if errorlevel 1 pause

@@ -11,8 +11,8 @@
 
 | 玩法 | 适合谁 | 装完怎么用 | 核心体验 |
 |---|---|---|---|
-| **Captae 插件生态** | 兄弟萌 / 桌面党 / 懒人党 | 双击 `install-captae.bat`（或跑 `.sh`），重启 Captae 直接粘链接 | 图形界面一键下、自动分类打标签（深夜放松归一套、学习资料归另一套）、自带转码/剪辑/本地字幕与 MCP |
-| **yt-dlp 扩展生态** | 技术党 / 命令行 / 自动化党 | 双击 `install-ytdlp.bat`（或 `pip install .`），照常跑 `yt-dlp <链接>` | 纯命令行批量拉流、任意封装了 yt-dlp 的客户端或 NAS 脚本直接继承能力，支持 `-F` / `-f` 精细选流 |
+| **Captae 插件生态** | 兄弟萌 / 桌面党 / 懒人党 | 双击 `一键安装.bat`（macOS / Linux 跑 `bash installer/install.sh`），点一下重启 Captae 直接粘链接 | 图形界面一键下、自动分类打标签（深夜放松归一套、学习资料归另一套）、自带转码/剪辑/本地字幕与 MCP |
+| **yt-dlp 扩展生态** | 技术党 / 命令行 / 自动化党 | 同样通过一键安装器写入（或 `pip install .`），照常跑 `yt-dlp <链接>` | 纯命令行批量拉流、任意封装了 yt-dlp 的客户端或 NAS 脚本直接继承能力，支持 `-F` / `-f` 精细选流 |
 
 > Captae 内置引擎与独立 yt-dlp 共用同一份用户级插件目录，**装一次，两边同时解锁每日大赛（mrds66）**，不改任何主程序文件，也不影响官方更新。
 
@@ -20,49 +20,45 @@
 
 ## 兄弟萌三步极速上手（零折腾）
 
-1. **下载本项目**：前往 [GitHub Releases](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest) 下载便携包解压到本地（或 `Code → Download ZIP` / `git clone`）。
-2. **全自动体检 + 一键选择安装**：
-   - **Windows 最快方式**：直接双击根目录的 **`一键安装.bat`**——自动启动本机回环向导并打开 **`一键安装.html`**，页面毫秒级自动读取本机 **Captae**、**独立 yt-dlp** 与 **mrds66 插件** 真实状态，高亮推荐方案后在网页里点一下即可直接安装并校验。
-   - **macOS / Linux**：在项目根目录终端运行 `bash ./install.sh --ui`（同样自动体检并打开 `一键安装.html` 网页向导；纯终端交互可运行 `bash ./install.sh`）。
-   - **纯静态查看**：直接双击 **[`一键安装.html`](一键安装.html)** 也可自动识别系统并按所选方案生成对应命令行。
+1. **下载本项目**：前往 [GitHub Releases](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest) 下载 `yt-dlp-mrds66-v1.0.0-portable.zip` 解压到本地（或 `Code → Download ZIP` / `git clone`）。
+2. **双击打开图形化安装器**：
+   - **Windows**：直接双击根目录唯一的入口 **`一键安装.bat`**。
+   - **macOS / Linux**：在项目根目录终端运行 `bash installer/install.sh`（仅依赖系统自带 Python 3，零第三方包）。
+   - 启动后会自动弹出独立桌面样式窗口，**毫秒级自动识别系统与本机环境**（Captae、yt-dlp、每日大赛插件状态与版本），直接给出最合适的一键操作：
+     - 未装任何下载器 → **一键下载校验并安装 Captae + 每日大赛插件**（官方 SHA256 校验，弹出向导一路点下一步）
+     - 已有 Captae / yt-dlp → **一键安装 / 更新插件** 并自动跑连通性验证
+     - 一切就绪 → 支持**一键重启 / 打开 Captae**、**连通性体检**、**打开插件目录**、**修复重装**与**防误触卸载**（关闭窗口后本地后端自动退出，不留常驻进程）
 3. **直接开下**：
-   - 用 **Captae**：先从系统托盘**完全退出并重启 Captae**（清掉内存探测缓存），把每日大赛文章链接贴进去即可下载成完整 MP4。
+   - 用 **Captae**：点安装器里的「一键重启 Captae」（或手动从系统托盘完全退出再重开），粘贴每日大赛链接即可下载成完整 MP4。
    - 用 **yt-dlp**：终端直接 `yt-dlp "<每日大赛文章链接>"`，自动解密合并封装。
 
 ---
 
-## 技术党看这里：安装、命令与卸载速查
+## 技术党看这里：命令行、目录与验证速查
 
-### 本地脚本安装
+### 无界面命令行调用（可选）
 
 ```powershell
 # Windows (PowerShell，项目根目录)
-powershell -ExecutionPolicy Bypass -File .\install.ps1                         # 交互式：体检环境并选方案
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -CheckOnly              # 仅检测 Captae / yt-dlp / 插件状态
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Action captae-and-plugin  # 安装 Captae + 插件
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Action ytdlp-plugin       # 安装独立 yt-dlp 插件
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Action uninstall          # 卸载插件
+powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action status          # 输出环境检测 JSON
+powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action install-plugin  # 安装/更新插件并验证
+powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action install-captae  # 下载安装 Captae + 插件
+powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action verify          # 仅验证连通性
+powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action uninstall       # 卸载插件
 ```
 
 ```bash
-# macOS / Linux (项目根目录)
-bash ./install.sh                         # 交互式：体检环境并选方案
-bash ./install.sh --check                 # 仅检测 Captae / yt-dlp / 插件状态
-bash ./install.sh --action captae-and-plugin
-bash ./install.sh --action ytdlp-plugin
-bash ./install.sh --action uninstall
-
 # 独立 yt-dlp 也支持 pip 本地安装（注意勿与用户插件目录副本并存）
 pip install .
 ```
 
-### 插件目录与一键卸载
+### 用户级插件目录（Captae 与 yt-dlp 共用）
 
-| 平台 | 用户级插件目录（Captae 与 yt-dlp 共用） | 卸载命令 |
+| 平台 | 插件目录路径 | 卸载方式 |
 |---|---|---|
-| Windows | `%APPDATA%\yt-dlp\plugins\yt-dlp-mrds66` | `powershell -ExecutionPolicy Bypass -File .\install-captae.ps1 -Uninstall` |
-| macOS | `~/Library/Application Support/yt-dlp/plugins/yt-dlp-mrds66` | `bash ./install-captae.sh --uninstall` |
-| Linux | `${XDG_CONFIG_HOME:-~/.config}/yt-dlp/plugins/yt-dlp-mrds66` | `bash ./install-captae.sh --uninstall` |
+| Windows | `%APPDATA%\yt-dlp\plugins\yt-dlp-mrds66` | 安装器内点击「卸载每日大赛插件」，或直接删除该目录 |
+| macOS | `~/Library/Application Support/yt-dlp/plugins/yt-dlp-mrds66` | 安装器内点击「卸载每日大赛插件」，或直接删除该目录 |
+| Linux | `${XDG_CONFIG_HOME:-~/.config}/yt-dlp/plugins/yt-dlp-mrds66` | 安装器内点击「卸载每日大赛插件」，或直接删除该目录 |
 
 ### 常用验证与选流参数
 
@@ -99,17 +95,20 @@ yt-dlp --extractor-args "mrds66:norefresh" "https://<domain>/archives/123456/"
 | **TLS 指纹拦截** | 自动检测 yt-dlp 内置的 `chrome` impersonation（`curl_cffi` 可用时生效），并携带 `Referer` 请求 HLS 清单。 |
 | **一页多视频与元数据提取** | 完整扫描页面内所有 `div.dplayer` 节点：单视频直接返回条目，多视频输出 `multi_video` 播放列表；结合 JSON-LD `VideoObject` 与 OpenGraph 提取标题、封面、时长、发布时间与中英文逗号标签。 |
 | **不可信 HTML 输入防护** | 独立 `_mrds_parser.py` 对 JSON 大小/嵌套深度、播放器数量、标题长度、时长/时间范围全面设限；校验提取的媒体与封面 URL 必须为公网 HTTP/HTTPS，拒绝 `localhost`、`.local` 及私网/回环 IP（防 SSRF）。 |
+| **本地安装器安全边界** | 仅绑定 `127.0.0.1` 随机端口，强制校检 `Host` 与每次启动生成的一次性 `X-Token`；下载 Captae 时强制校验官方 `SHA256SUMS.txt`；页面关闭后自动退出。 |
 | **DNS 污染 / 出口 IP 限制** | 不篡改系统网络与 DNS，属于网络层职责；使用常规系统代理或 DoH 即可。 |
 
 ### 项目结构
 
 ```text
 yt-dlp-mrds66/
-├── 一键安装.html                     # 本地单页一键安装前端（零依赖，自动检测指引，双击即用）
-├── 一键安装.bat                      # Windows 双击自动检测 Captae / yt-dlp 并安装
-├── install.{ps1,sh}                  # 跨平台自动检测与安装脚本（支持 -CheckOnly / --check）
-├── install-captae.{bat,ps1,sh}       # Captae 定向安装与验证脚本
-├── install-ytdlp.{bat,ps1,sh}        # 独立 yt-dlp 定向安装与验证脚本
+├── 一键安装.bat                      # Windows 唯一入口：拉起本地后端并打开独立安装器窗口
+├── installer/
+│   ├── core.ps1                      # Windows 环境检测、安装、校验与卸载核心逻辑
+│   ├── server.ps1                    # Windows 本地回环 HTTP 服务（零依赖）
+│   ├── server.py                     # macOS / Linux 本地回环 HTTP 服务（纯标准库）
+│   ├── install.sh                    # macOS / Linux 一键启动入口
+│   └── ui/                           # 图形化安装器前端（index.html / style.css / app.js）
 ├── yt_dlp_plugins/extractor/
 │   ├── mrds66.py                     # Mrds66IE 提取器（回源、impersonation、重试与移交）
 │   └── _mrds_parser.py               # 纯标准库 HTML / JSON-LD / DPlayer 安全解析器
@@ -129,7 +128,9 @@ MRDS66_INTEGRATION=1 pytest -m integration   # 联网集成测试
 ## 常见问题
 
 - **装完 Captae 还是提示不认识这个网站？**  
-  请从系统托盘**完全退出 Captae** 再重新打开（不要只关闭窗口），重启会清掉内存中的 10 分钟探测缓存。
+  直接在安装器里点「一键重启 Captae」，或从系统托盘**完全退出 Captae** 再重新打开（不要只关闭窗口），重启会清掉内存中的 10 分钟探测缓存。
+- **安装 Captae 时 Windows 弹出蓝色「已保护你的电脑」？**  
+  Captae 开源安装包目前未购买商业代码签名，安装器已在下载后强制核对官方 `SHA256SUMS.txt`。在蓝色提示框中点「更多信息」→「仍要运行」即可。
 - **为什么 `yt-dlp --list-extractors` 里看不到 `Mrds66`？**  
   yt-dlp 的第三方插件默认不会出现在该列表里，运行 `yt-dlp --verbose --simulate <链接>`，看到 `Extractor Plugins: Mrds66IE` 即表示已成功加载。
 - **为什么同时用了 pip 和脚本安装后改代码不生效？**  
