@@ -6,11 +6,12 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,3 +19,23 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e ".[test]"
       - run: python -m pytest
+
+  scripts-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell parse, BOM check and frontend JS syntax check
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @('installer/core.ps1', 'installer/server.ps1')
+          foreach ($f in $files) {
+            $bytes = [System.IO.File]::ReadAllBytes((Join-Path (Get-Location) $f))
+            if ($bytes.Length -lt 3 -or $bytes[0] -ne 0xEF -or $bytes[1] -ne 0xBB -or $bytes[2] -ne 0xBF) {
+              throw "$f must be saved as UTF-8 with BOM for Windows PowerShell 5.1"
+            }
+            $errs = $null; $tok = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f).Path, [ref]$tok, [ref]$errs)
+            if ($errs.Count -gt 0) { $errs | ForEach-Object { Write-Error $_.Message }; exit 1 }
+          }
+      - run: node --check installer/ui/app.js

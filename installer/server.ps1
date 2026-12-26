@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $UiDir = Join-Path $Here 'ui'
 $Core = Join-Path $Here 'core.ps1'
-. $Core   # 只加载函数（Get-EnvState / Find-Captae 等），不执行 main
+. $Core   # 只加载函数（Get-EnvState / Find-CaptaeGui / Start-CaptaeDesktop 等），不执行 main
 
 $Mime = @{
     '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'
@@ -55,9 +55,21 @@ function Send-Json($ctx, [int]$Status, $Obj) {
 }
 
 function Read-JsonBody($req) {
-    $raw = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
+    if ($req.ContentLength64 -gt 65536) { throw '请求体过大' }
+    $reader = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)
+    $raw = $reader.ReadToEnd()
     if (-not $raw -or -not $raw.Trim()) { return @{} }
     return ($raw | ConvertFrom-Json)
+}
+
+function Test-ValidProbeUrl([string]$Url) {
+    if ([string]::IsNullOrWhiteSpace($Url) -or $Url.Length -gt 2048) { return $false }
+    foreach ($ch in $Url.ToCharArray()) {
+        if ([int]$ch -le 32 -or [int]$ch -eq 127) { return $false }
+    }
+    $uri = $null
+    if (-not [Uri]::TryCreate($Url, [UriKind]::Absolute, [ref]$uri)) { return $false }
+    return (($uri.Scheme -eq 'http' -or $uri.Scheme -eq 'https') -and [bool]$uri.Host)
 }
 
 function Read-JobLines([string]$Path, [int]$Since) {
@@ -84,10 +96,10 @@ try {
     # 找空闲端口并监听
     $listener = $null
     for ($i = 0; $i -lt 20 -and -not $listener; $i++) {
-        $try = if ($Port -gt 0) { $Port } else { Get-Random -Minimum 20000 -Maximum 60000 }
+        $tryPort = if ($Port -gt 0) { $Port } else { Get-Random -Minimum 20000 -Maximum 60000 }
         $l = New-Object Net.HttpListener
-        $l.Prefixes.Add("http://127.0.0.1:$try/")
-        try { $l.Start(); $listener = $l; $Port = $try } catch { $l.Close() }
+        $l.Prefixes.Add("http://127.0.0.1:$tryPort/")
+        try { $l.Start(); $listener = $l; $Port = $tryPort } catch { $l.Close() }
     }
     if (-not $listener) { throw '找不到可用的本地端口' }
 
@@ -135,6 +147,13 @@ try {
                         if ($reqAction -notin 'install-plugin', 'install-captae', 'verify', 'uninstall') {
                             Send-Json $ctx 400 @{ ok = $false; error = 'bad action' }; continue
                         }
+                        $customProbe = ''
+                        if ($body.PSObject.Properties['probeUrl'] -and $body.probeUrl) {
+                            $customProbe = ([string]$body.probeUrl).Trim()
+                            if (-not (Test-ValidProbeUrl $customProbe)) {
+                                Send-Json $ctx 400 @{ ok = $false; error = '测试链接格式不正确（仅支持合法的 http/https 链接）' }; continue
+                            }
+                        }
                         if ($job -and -not $job.proc.HasExited) {
                             Send-Json $ctx 409 @{ ok = $false; error = '已有任务在运行' }; continue
                         }
@@ -144,7 +163,16 @@ try {
                         $id = [guid]::NewGuid().ToString('N').Substring(0, 8)
                         $log = Join-Path ([IO.Path]::GetTempPath()) "mrds66-job-$id.log"
                         $args2 = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$Core`"", '-Action', $reqAction, '-LogFile', "`"$log`"")
-                        $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList $args2 -WindowStyle Hidden -PassThru
+                        if ($env:MRDS66_SKIP_ONLINE_VERIFY -eq '1') { $args2 += '-SkipOnlineVerify' }
+                        $oldProbeEnv = $env:MRDS66_PROBE_URL
+                        try {
+                            if ($customProbe) { $env:MRDS66_PROBE_URL = $customProbe }
+                            elseif ($oldProbeEnv) { $env:MRDS66_PROBE_URL = $oldProbeEnv }
+                            $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList $args2 -WindowStyle Hidden -PassThru
+                        } finally {
+                            if ($null -ne $oldProbeEnv) { $env:MRDS66_PROBE_URL = $oldProbeEnv }
+                            else { Remove-Item Env:MRDS66_PROBE_URL -ErrorAction SilentlyContinue }
+                        }
                         $job = @{ id = $id; proc = $proc; log = $log }
                         Send-Json $ctx 200 @{ ok = $true; id = $id }
                     }
@@ -166,14 +194,9 @@ try {
                     '/api/launch-captae' {
                         if ($req.HttpMethod -ne 'POST') { Send-Json $ctx 405 @{ ok = $false }; continue }
                         $body = Read-JsonBody $req
-                        $captae = Find-Captae
-                        if (-not $captae) { Send-Json $ctx 404 @{ ok = $false; error = '未找到 Captae' }; continue }
-                        if ($body.restart) {
-                            Get-Process -Name 'captae' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                            Start-Sleep -Milliseconds 600
-                        }
-                        Start-Process -FilePath $captae | Out-Null
-                        Send-Json $ctx 200 @{ ok = $true }
+                        $isRestart = [bool]($body.PSObject.Properties['restart'] -and $body.restart)
+                        $launch = Start-CaptaeDesktop -Restart $isRestart
+                        Send-Json $ctx 200 @{ ok = [bool]$launch.ok; error = [string]$launch.error }
                     }
                     '/api/open-dir' {
                         if ($req.HttpMethod -ne 'POST') { Send-Json $ctx 405 @{ ok = $false }; continue }
@@ -192,7 +215,7 @@ try {
             }
 
             # 静态文件
-            $rel = if ($path -eq '/') { 'index.html' } else { $path.TrimStart('/') }
+            $rel = if ($path -eq '/') { 'index.html' } else { [Uri]::UnescapeDataString($path.TrimStart('/')) }
             $full = [IO.Path]::GetFullPath((Join-Path $UiDir $rel))
             $uiFull = [IO.Path]::GetFullPath($UiDir) + [IO.Path]::DirectorySeparatorChar
             if (-not $full.StartsWith($uiFull, [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $full -PathType Leaf)) {
@@ -218,7 +241,7 @@ catch {
     exit 1
 }
 finally {
-    if ($job -and $job.log -and (Test-Path -LiteralPath $job.log)) {
+    if ($job -and $job.log -and (-not $job.proc -or $job.proc.HasExited) -and (Test-Path -LiteralPath $job.log)) {
         Remove-Item -LiteralPath $job.log -Force -ErrorAction SilentlyContinue
     }
 }

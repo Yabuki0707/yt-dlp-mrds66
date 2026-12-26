@@ -18,7 +18,7 @@ pytestmark = [
     ),
 ]
 
-URL = 'https://www.mrds66.com/archives/200543/'
+URL = os.environ.get('MRDS66_PROBE_URL') or 'https://www.mrds66.com/archives/200543/'
 
 
 def test_live_page_extracts_playable_formats() -> None:
@@ -26,11 +26,17 @@ def test_live_page_extracts_playable_formats() -> None:
         'quiet': True,
         'no_warnings': True,
         'skip_download': True,
+        'format': 'h264',
     }
     with YoutubeDL(options) as ydl:
         info = ydl.extract_info(URL, download=False)
 
     assert info['id']
     assert info['title']
-    assert info['formats']
-    assert all(fmt['protocol'].startswith('m3u8') for fmt in info['formats'])
+    assert info.get('formats')
+    # On playlist/multi-video pages, download=False with a format selector may
+    # return per-entry results; check the selected entry formats when present.
+    formats = info.get('formats') or []
+    if formats:
+        assert all(f.get('protocol', '').startswith('m3u8') for f in formats)
+        assert all('format_id' in f for f in formats)

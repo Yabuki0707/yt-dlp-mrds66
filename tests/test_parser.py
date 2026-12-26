@@ -318,3 +318,71 @@ def test_tags_split_on_chinese_comma() -> None:
     info = parse_page(page, '200543')
 
     assert info.entries[0].tags == ('推特', '福利姬', '足控')
+
+
+@pytest.mark.parametrize('url', [
+    'http://2130706433/x.m3u8',              # decimal 127.0.0.1
+    'http://127.1/x.m3u8',                    # short loopback
+    'http://0x7f000001/x.m3u8',               # hex loopback
+    'http://0X7F000001/x.m3u8',               # uppercase hex
+    'http://0177.0.0.1/x.m3u8',               # octal 127.0.0.1
+    'http://2130706433./x.m3u8',              # trailing dot
+    'http://[::ffff:127.0.0.1]/x.m3u8',       # IPv4-mapped IPv6 loopback
+    'http://[::ffff:10.0.0.1]/x.m3u8',        # IPv4-mapped IPv6 private
+    'http://localhost./x.m3u8',               # trailing-dot localhost
+    'http://sub.local./x.m3u8',               # trailing-dot .local
+    'http://127.1./x.m3u8',                   # trailing-dot short IP
+    'http://192.168.1.1/x.m3u8',              # RFC1918
+    'http://10.0.0.2/x.m3u8',                 # RFC1918
+    'http://172.16.0.1/x.m3u8',               # RFC1918
+    'http://169.254.169.254/latest/x',        # link-local metadata service
+    'http://100.64.0.1/x.m3u8',               # carrier-grade NAT non-global
+    'http://0.0.0.0/x.m3u8',                  # unspecified
+    'http://[::1]/x.m3u8',                    # IPv6 loopback
+    'http://[fe80::1%25eth0]/x.m3u8',         # IPv6 zone identifier
+    'http://user:pass@127.0.0.1:8/x.m3u8',    # userinfo + loopback
+    'http://127.0.0.1:badport/x.m3u8',        # invalid port (urlsplit raises ValueError)
+])
+def test_non_public_url_variants_rejected(url: str) -> None:
+    assert _parser._is_public_http_url(url) is False
+
+
+@pytest.mark.parametrize('url', [
+    'https://cdn.example.com/x.m3u8?auth_key=abc',
+    'http://1.1.1.1/x.m3u8',
+    'https://dead.beef/x.m3u8',               # letters outside numeric prefix stay domain
+])
+def test_public_urls_still_accepted(url: str) -> None:
+    assert _parser._is_public_http_url(url) is True
+
+
+def test_duplicate_video_ids_get_unique_entry_ids() -> None:
+    page = _page([
+        _player(_config(), video_id='dup'),
+        _player(_config(h264='https://cdn.example/other.m3u8'), video_id='dup'),
+    ])
+    info = parse_page(page, '200543')
+    ids = [e.video_id for e in info.entries]
+    assert len(ids) == 2 and len(set(ids)) == 2
+    assert len(info.entries) == info.player_count
+
+
+def test_description_and_tags_are_bounded() -> None:
+    tags = ','.join(f'tag{i}-' + 'x' * 200 for i in range(80))
+    page = _page(
+        [_player(_config(), tags=tags)],
+        metas={'og:description': '长描述' * 5000},
+    )
+    info = parse_page(page, '200543')
+    entry = info.entries[0]
+    assert entry.description and len(entry.description) <= 2000
+    assert len(entry.tags) == 32
+    assert all(len(t) <= 80 for t in entry.tags)
+
+
+def test_many_ld_json_blocks_and_wide_lists_are_bounded() -> None:
+    block = json.dumps({'@graph': [{'@type': 'VideoObject', 'name': f'n{i}'} for i in range(500)]})
+    extra = '<script type="application/ld+json">' + block + '</script>' * 500
+    page = _page([_player(_config())]).replace('</head>', extra + '</head>')
+    info = parse_page(page, '200543')
+    assert info.entries

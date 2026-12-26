@@ -7,3 +7,4 @@ import tempfile
 
 os.environ['APPDATA'] = tempfile.mkdtemp(prefix='mrds66-appdata-')
 os.environ['XDG_CONFIG_HOME'] = tempfile.mkdtemp(prefix='mrds66-xdg-')
+os.environ['MRDS66_PLUGINS_ROOT'] = tempfile.mkdtemp(prefix='mrds66-plugins-')

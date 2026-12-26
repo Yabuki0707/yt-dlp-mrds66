@@ -2,8 +2,8 @@
 
 # yt-dlp-mrds66
 
-**「yt-dlp 原生扩展 + Captae 桌面插件」双生态每日大赛（mrds66.com）解析方案**  
-一次安装，独立 **yt-dlp** 与 **[Captae](https://github.com/sol1560/Captae)** 共用插件目录，双端同步解锁自动解析与下载。
+**「yt-dlp 原生扩展 + Captae 桌面插件」双生态每日大赛（mrds66）解析方案**  
+一次安装，独立 **yt-dlp** 与 **[Captae](https://github.com/sol1560/Captae)** 共用插件目录，双端同步解析与下载。
 
 <p>
   <a href="https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest">
@@ -15,7 +15,7 @@
   <a href="https://github.com/Yabuki0707/yt-dlp-mrds66/releases">
     <img src="https://img.shields.io/github/downloads/Yabuki0707/yt-dlp-mrds66/total?style=flat-square&label=Downloads&color=0d9488" alt="Total Downloads">
   </a>
-  <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-475569?style=flat-square" alt="Supported OS">
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-16a34a?style=flat-square" alt="MIT License">
@@ -23,133 +23,152 @@
 </p>
 
 <p>
-  <a href="https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.0/yt-dlp-mrds66-v1.0.0-portable.zip">
-    <img src="https://img.shields.io/badge/%E2%AC%87_%E7%AB%8B%E5%8D%B3%E4%B8%8B%E8%BD%BD%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85%E5%8C%85-v1.0.0_Portable-0f766e?style=for-the-badge" alt="立即下载一键安装包">
-  </a>
-  <a href="https://github.com/sol1560/Captae/releases/latest">
-    <img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_Captae_%E6%A1%8C%E9%9D%A2%E7%AB%AF-Latest-1e293b?style=for-the-badge" alt="下载 Captae 桌面端">
+  <a href="https://github.com/Yabuki0707/yt-dlp-mrds66/archive/refs/heads/main.zip">
+    <img src="https://img.shields.io/badge/%E2%AC%87_%E4%B8%8B%E8%BD%BD_main_%E6%BA%90%E7%A0%81%E5%8C%85-0f766e?style=for-the-badge" alt="下载 main 源码包">
   </a>
   <a href="https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest">
-    <img src="https://img.shields.io/badge/Releases_%E5%85%A8%E9%83%A8%E9%99%84%E4%BB%B6-%E6%9F%A5%E7%9C%8B%E8%AF%A6%E6%83%85-334155?style=for-the-badge&logo=github" alt="查看全部发行版">
+    <img src="https://img.shields.io/badge/Releases_%E8%8E%B7%E5%8F%96%E5%8F%91%E8%A1%8C%E5%8C%85-1e293b?style=for-the-badge&logo=github" alt="前往 Releases">
+  </a>
+  <a href="https://github.com/sol1560/Captae/releases/latest">
+    <img src="https://img.shields.io/badge/Captae_%E5%AE%98%E6%96%B9%E9%A1%B5%E9%9D%A2-334155?style=for-the-badge" alt="Captae 桌面端">
   </a>
 </p>
 
-[快速上手](#-三步极速上手) · [下载直链](#-下载与发行包说明) · [双生态对比](#-双生态玩法对比) · [验证与命令](#-验证与命令行速查) · [架构原理](#-底层原理与安全设计) · [常见问题](#-常见问题)
+[快速上手](#-快速上手) · [下载与版本说明](#-下载与版本说明) · [网络与 PoW 反爬](#-网络代理与-pow-反爬说明) · [命令行速查](#-验证与命令行速查) · [安装器原理与安全设计](#-底层原理与安全设计) · [常见问题](#-常见问题)
 
 </div>
 
 ---
 
-> 每日大赛（mrds66）的域名高频轮换、m3u8 签名（`auth_key`）几分钟就过期，直接丢给下载器往往直接报错 `Unsupported URL`。  
-> 本项目用不到 20KB 的零侵入代码彻底解决域名识别、回源防缓存、TLS 指纹与多视频清单提取——**装一次，Captae 与独立 yt-dlp 同时可用**。
+> [!IMPORTANT]
+> **关于 `v1.0.0` 旧一键安装包**：`v1.0.0` 便携包里的安装器存在旧版问题（GUI 与 CLI 进程判断混淆、部分平台 Captae 选包与安装路径错误、验证逻辑误报等），**不建议新用户使用 `v1.0.0` 旧便携包**。
+> 请直接下载 **[最新 main 源码包](https://github.com/Yabuki0707/yt-dlp-mrds66/archive/refs/heads/main.zip)**（解压后运行根目录 `一键安装.bat`），或在 **[Releases 页](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest)** 获取基于新版安装器构建的 `v1.0.1+` 发行包。纯插件 zip 不依赖安装器，手动解压到插件目录即可。
 
-> [!TIP]
-> **零折腾推荐路线**：直接下载上方 **[一键安装包（portable.zip）](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.0/yt-dlp-mrds66-v1.0.0-portable.zip)**，解压后双击 **`一键安装.bat`**。安装器会自动体检你的电脑环境，连 Captae 没装都能帮你从官方源拉取校验并一路装好。
+## 🚀 快速上手
 
----
+### 方式 A：图形安装器（推荐）
 
-## 🚀 三步极速上手
-
-1. **下载并解压安装包**  
-   👉 **[点击直接下载 `yt-dlp-mrds66-v1.0.0-portable.zip`](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.0/yt-dlp-mrds66-v1.0.0-portable.zip)**（或前往 [Releases 页面](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest) 查看全部文件）。
-2. **启动图形化安装器**
-   - **Windows**：解压后直接双击根目录唯一的 **`一键安装.bat`**。
-   - **macOS / Linux**：在解压目录终端执行：
-     ```bash
-     bash installer/install.sh
-     ```
-   - 安装器会自动打开独立桌面样式窗口，毫秒级检测本机 **Captae**、**yt-dlp** 与 **插件状态**，在主卡点一下即可全自动安装并验证（关窗后本地后端自动退出，不留后台进程）。
-3. **直接开下**
-   - **用 Captae**：点击安装器内的「一键重启 Captae」（或手动从系统托盘完全退出重开），粘贴 mrds66 链接直接下载 MP4。
-   - **用 yt-dlp**：终端直接执行 `yt-dlp "<mrds66 链接>"` 即可自动解析拉流。
+1. 下载 **[`main.zip` 源码包](https://github.com/Yabuki0707/yt-dlp-mrds66/archive/refs/heads/main.zip)** 或最新 Release 的 `yt-dlp-mrds66-v<版本>-portable.zip`，完整解压。
+2. 启动安装器：
+   - **Windows**：双击根目录 **`一键安装.bat`**（使用系统自带 Windows PowerShell 5.1，无需装 Python）。
+   - **macOS / Linux**：在解压目录终端运行 `bash installer/install.sh`（使用系统 `python3`，仅依赖 Python 标准库，建议 Python 3.11+）。
+3. 安装器会自动体检 Captae 与 yt-dlp 并写入**用户级共用插件目录**：
+   - 未装 Captae 可让安装器从 Captae 官方 Release 下载安装包，**核对官方 `SHA256SUMS.txt`** 后按系统规则安装（详见下文跨平台说明）。
+   - 在「指定链接测试（可选）」输入框里可填入任意当前可用的 mrds66 文章链接（`/archives/数字/` 或 `/video/数字/`），再点「测试链接」复检——默认测试帖失效或域名轮换时不用干等。
+4. 让 Captae 生效：点击安装器内的「重启 Captae」按钮（该按钮**只重启桌面 GUI**，不会动后台 `captae` CLI 的 MCP / native-host 进程），或手动从系统托盘退出并重开 Captae。
 
 ```mermaid
 flowchart LR
-    A["双击 一键安装.bat<br/>或 bash installer/install.sh"] --> B{"自动体检本机环境"}
-    B -->|"未装下载器"| C["自动下载校验 Captae<br/>+ 写入共用插件"]
-    B -->|"已有 Captae / yt-dlp"| D["一键写入 / 更新插件<br/>+ 实测连通性验证"]
-    C --> E["用户级共用插件目录<br/>yt-dlp/plugins/yt-dlp-mrds66"]
-    D --> E
-    E --> F["Captae 桌面端<br/>重启即识别 mrds66"]
-    E --> G["独立 yt-dlp CLI<br/>直接加载 Mrds66IE"]
+    A["一键安装.bat / bash installer/install.sh"] --> B{"自动体检本机环境"}
+    B --> C["写入共用插件目录<br/>yt-dlp/plugins/yt-dlp-mrds66"]
+    B --> D{"未装 Captae 时可选自动安装"}
+    D --> C
+    C --> E["Captae 桌面 GUI<br/>重启 GUI 后识别 Mrds66"]
+    C --> F["独立 yt-dlp CLI<br/>自动加载 Mrds66IE"]
 ```
 
----
+### 方式 B：纯手动插件部署
 
-## 📦 下载与发行包说明
+把 `plugin.zip` 里的 **`yt_dlp_plugins/` 文件夹整体**解压到对应目录（最终路径形如 `.../yt-dlp-mrds66/yt_dlp_plugins/extractor/mrds66.py`）：
 
-| 发行包 | 适用人群 | 获取 / 安装方式 | 直链 |
-|---|---|---|---|
-| **完整便携安装版** `yt-dlp-mrds66-v1.0.0-portable.zip` | **绝大多数用户（强烈推荐）** | 解压后双击 `一键安装.bat`（macOS / Linux 跑 `bash installer/install.sh`） | **[⬇ 直接下载](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.0/yt-dlp-mrds66-v1.0.0-portable.zip)** |
-| **纯插件包** `yt-dlp-mrds66-v1.0.0-plugin.zip` | 手动部署插件目录的高级用户 | 解压 `yt_dlp_plugins/` 到用户级 `yt-dlp/plugins/yt-dlp-mrds66/` | **[⬇ 直接下载](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.0/yt-dlp-mrds66-v1.0.0-plugin.zip)** |
-| **Python Wheel 包** `yt_dlp_mrds66-1.0.0-py3-none-any.whl` | 纯 `pip` 环境管理用户 | `pip install yt_dlp_mrds66-1.0.0-py3-none-any.whl` | **[⬇ 直接下载](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.0/yt_dlp_mrds66-1.0.0-py3-none-any.whl)** |
-| **源码压缩包** `yt_dlp_mrds66-1.0.0.tar.gz` | 二次开发 / 打包者 | `pip install yt_dlp_mrds66-1.0.0.tar.gz` | **[⬇ 直接下载](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.0/yt_dlp_mrds66-1.0.0.tar.gz)** |
-| **校验清单** `SHA256SUMS.txt` | 安全校验 | 核对以上各包的 SHA-256 摘要 | **[⬇ 查看 / 下载](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.0/SHA256SUMS.txt)** |
+| 平台 | 用户级共用插件目录 |
+|---|---|
+| Windows | `%APPDATA%\yt-dlp\plugins\yt-dlp-mrds66` |
+| macOS | `~/Library/Application Support/yt-dlp/plugins/yt-dlp-mrds66` |
+| Linux | `${XDG_CONFIG_HOME:-~/.config}/yt-dlp/plugins/yt-dlp-mrds66` |
 
-> **关联项目直达**：还没有桌面下载器？前往 **[Captae 官方 Releases](https://github.com/sol1560/Captae/releases/latest)** 或直接用本安装器一键自动安装；命令行依赖 **[yt-dlp](https://github.com/yt-dlp/yt-dlp/releases/latest)**（建议 `2026+` 较新版本）。
+> 注意层级：`.../plugins` 是 yt-dlp 扫描的容器目录，插件包文件夹 `yt-dlp-mrds66` 必须在它下一层，里面再装 `yt_dlp_plugins`。把 `yt_dlp_plugins` 直接塞进 `--plugin-dirs` 或拍平目录层级都会导致插件加载不到。
 
 ---
 
-## ⚡ 双生态玩法对比
+## 📦 下载与版本说明
 
-| 维度 | Captae 桌面端（新手 / 桌面党首选） | 独立 yt-dlp CLI（技术党 / 自动化首选） |
+每个 Release（含 `v1.0.1+`）由 GitHub Actions 在离线测试通过后自动构建并附带 `SHA256SUMS.txt`：
+
+| 发行物 | 适用场景 | 安装方式 |
 |---|---|---|
-| **交互体验** | 图形界面粘链接即下，支持媒体库分类打标签、转码、剪辑与字幕 | 命令行批量拉流，任意基于 yt-dlp 的前端或 NAS 脚本直接继承能力 |
-| **插件生效方式** | 安装器写入共用目录后，点击「一键重启 Captae」立刻生效 | 安装完成后即刻生效，支持 `-F` / `-f` 精细选流 |
-| **侵入性** | **零修改**宿主程序，不影响 Captae 或 yt-dlp 各自官方升级 | 卸载时仅删除插件目录，宿主零残留 |
+| `yt-dlp-mrds66-v<版本>-portable.zip` | 使用图形安装器的用户 | 解压后双击 `一键安装.bat`（macOS / Linux 运行 `bash installer/install.sh`） |
+| `yt-dlp-mrds66-v<版本>-plugin.zip` | 手动部署插件的高级用户 | 把压缩包内 `yt_dlp_plugins/` 放进上表的 `.../plugins/yt-dlp-mrds66/` |
+| `yt_dlp_mrds66-<版本>-py3-none-any.whl` / `.tar.gz` | `pip` 包环境用户 | `pip install <下载的文件>`（要求 Python ≥ 3.11） |
+
+- 打 tag（如 `v1.0.1`）会触发 `.github/workflows/release.yml` 自动跑离线测试、校验 tag 与 `pyproject.toml` 版本一致、构建上述全部发行物并发布 Release。也可手动触发 `workflow_dispatch` 只生成 Actions 构建产物而不发 Release。
+- 本地手动复现打包：`python -m pip install build && python scripts/build_release.py`。
+
+---
+
+## 🌐 网络、代理与 PoW 反爬说明
+
+站点域名轮换频繁，且全站前置了 **JS SHA-256 PoW 反爬验证**：未通过验证时 CloudFront 会返回 HTTP 403 的 `Loading` 页面，页面内嵌一段种子字符串，要求浏览器计算 `sha256(种子 + ":" + n)` 使其十六进制前 3 位为 `000`（前 12 位为 0），再写入 Cookie `mdv=<n>` 后刷新页面。因此旧版插件常把 403 当成“站点挂了”。
+
+本插件内置了对应的自动处理：
+
+1. **本地自动求解 PoW**：识别到 PoW 挑战页时，在本地计算合法 `n`（毫秒级），携带 `Cookie: mdv=<n>` 自动重试原请求，并在当前提取器实例内缓存该 Cookie 供后续请求复用。
+2. **保守重试上限**：单次页面请求最多自动重试 2 次 PoW；若仍被拦截或出现频率限制（页面 JS 自身也有 30 秒尝试频率限制），会抛出**明确的 PoW / HTTP 状态错误**，而不是静默重定向给 Generic 造成双倍请求或误报。
+3. **代理使用**：如果你的网络环境直连被 CloudFront 频繁挑战或限速，可给 yt-dlp 指定代理（已通过代理实测验证完整链路）：
+   ```bash
+   yt-dlp --proxy "http://127.0.0.1:7897" -F "https://<当前可用域名>/archives/200543/"
+   ```
+   安装器及 `core.ps1` / `server.py` 的在线验证也会继承进程环境中的 `HTTP_PROXY` / `HTTPS_PROXY` 设置。Captae 桌面端是否走代理取决于 Captae 自身的代理设置或系统代理。
+4. **非 ASCII 路径兼容**：在含中文等非 ASCII 字符的虚拟环境路径下，`curl_cffi` 偶尔会因无法读取 `certifi/cacert.pem` 而报 `curl: (77) ... CAfile`。插件在页面下载和 m3u8 拉流两处都实现了识别到该错误后**自动回退默认 TLS 请求**（回退后的请求同样享受 PoW 自动解题）。若显式要求强制 TLS 指纹（见 `requireimpersonate`），则不自动回退。
 
 ---
 
 ## 🛠 验证与命令行速查
 
 ```bash
-# 1. 验证 Captae 已识别站点（输出包含 "site": "Mrds66"）
+# 1. 验证 Captae 已识别站点（"site" 字段为 yt-dlp 的 extractor_key，即 "Mrds66"）
 captae probe "https://<domain>/archives/123456/" --json
 
-# 2. 验证 yt-dlp 已加载插件（输出包含 Extractor Plugins: Mrds66IE）
+# 2. 验证 yt-dlp 已加载插件（日志包含 Extractor Plugins: Mrds66IE）
 yt-dlp --verbose --simulate "https://<domain>/archives/123456/"
 
-# 3. 列出可用流格式（支持 H.264 与 H.265/HEVC 双路）
+# 3. 列出可用流格式（format ID 已规范化为干净的 h264 / h265；存在多条变体时为 h264-1 等）
 yt-dlp -F "https://<domain>/archives/123456/"
 
-# 4. 指定编码下载（默认优先 H.264 兼容性最佳；H.265 体积更小）
+# 4. 精确指定编码下载（默认仍优先 H.264，兼容性更好；H.265 体积更小）
 yt-dlp -f "h264" "https://<domain>/archives/123456/"
 yt-dlp -f "h265" "https://<domain>/archives/123456/"
 
-# 5. 调试选项：关闭回源防缓存参数
+# 5. 代理示例
+yt-dlp --proxy "http://127.0.0.1:7897" -f "h264" "https://<domain>/archives/123456/"
+
+# 6. 提取器参数：关闭页面回源防缓存参数 t
 yt-dlp --extractor-args "mrds66:norefresh" "https://<domain>/archives/123456/"
+
+# 7. 强制要求浏览器 TLS impersonation（不可用则直接报错，不回退）
+yt-dlp --extractor-args "mrds66:requireimpersonate" "https://<domain>/archives/123456/"
 ```
 
 <details>
-<summary>📂 <b>查看用户级共用插件目录、无界面 CLI 与测试命令</b></summary>
+<summary>📂 <b>无界面命令行安装器、pip 安装与测试</b></summary>
 
-#### 1. 共用插件目录与卸载方式
-
-| 平台 | 用户级插件目录（Captae 与 yt-dlp 共用） | 卸载方式 |
-|---|---|---|
-| Windows | `%APPDATA%\yt-dlp\plugins\yt-dlp-mrds66` | 在安装器中点击「卸载每日大赛插件」，或直接删除该目录 |
-| macOS | `~/Library/Application Support/yt-dlp/plugins/yt-dlp-mrds66` | 在安装器中点击「卸载每日大赛插件」，或直接删除该目录 |
-| Linux | `${XDG_CONFIG_HOME:-~/.config}/yt-dlp/plugins/yt-dlp-mrds66` | 在安装器中点击「卸载每日大赛插件」，或直接删除该目录 |
-
-#### 2. 无界面命令行调用（Windows PowerShell）
+#### 1. Windows PowerShell 命令行调用
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action status          # 输出环境检测 JSON
+powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action status          # 输出环境检测 JSON（含 cliPath / guiPath / running）
 powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action install-plugin  # 安装/更新插件并验证
 powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action install-captae  # 下载校验并安装 Captae + 插件
-powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action verify          # 仅做连通性体检
-powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action uninstall       # 卸载插件
+powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action verify          # 仅做体检
+powershell -ExecutionPolicy Bypass -File .\installer\core.ps1 -Action uninstall       # 卸载插件（只删 yt-dlp-mrds66 目录）
+
+# 可选参数 / 环境变量：
+#   -ProbeUrl "https://..."  指定自定义测试链接（也可用 MRDS66_PROBE_URL / MRDS66_PROBE_URLS 环境变量）
+#   -SkipOnlineVerify        （或 MRDS66_SKIP_ONLINE_VERIFY=1）只做文件哈希校验、跳过联网验证
 ```
 
-#### 3. pip 本地安装 & 跑单元测试
+卸载时仅删除用户插件根目录下的 `yt-dlp-mrds66` 子目录，不影响 Captae 与 yt-dlp 本体，也不影响同级的其他 yt-dlp 插件。
+
+#### 2. pip 本地安装与测试
 
 ```bash
-# pip 方式安装（注意：请勿与用户插件目录副本并存，否则前者会被覆盖）
+# 注意：pip 安装与用户插件目录副本并存时，yt-dlp 优先加载用户插件目录副本；建议二选一
 pip install .
 
-# 离线单测 & 联网集成测试
+# 离线测试（CI 与本地默认测试均不访问真实目标站）
 pip install -e ".[test]"
 pytest
+
+# 可选联网集成测试（设置 MRDS66_INTEGRATION=1 才运行；需自行确保网络可访问站点）
 MRDS66_INTEGRATION=1 pytest -m integration
 ```
 
@@ -159,31 +178,54 @@ MRDS66_INTEGRATION=1 pytest -m integration
 
 ## 🧩 底层原理与安全设计
 
-| 痛点 / 安全边界 | 本项目的实现 |
+| 环节 | 实现与边界说明 |
 |---|---|
-| **域名高频轮换，又不能误伤他站** | 窄匹配 `/archives/<id>` 与 `/video/<id>` 路径，拉取页面后二次校验 `div.dplayer` + `data-config` + `data-video_id`/`data-media_id` 指纹；非目标站点通过 `get_info_extractor(key).extract(url)` 无损移交原内置提取器。 |
-| **CDN 缓存导致 `auth_key` 过期** | `_cache_bust()` 基于 `urlsplit`/`urlunsplit` 在 query 段写入纳秒级 `t` 参数强制回源（保留原 query 与 `#fragment`）；m3u8 拉取失败时自动重抓页面重试一次。 |
-| **TLS 指纹拦截与 Referer 校验** | 自动检测 yt-dlp 内置 `chrome` impersonation（`curl_cffi` 可用时自动启用），请求清单时携带对应 `Referer`。 |
-| **一页多视频 & 结构化元数据** | 完整扫描所有 `div.dplayer`：单视频返回单条目，多视频输出 `multi_video` 播放列表；结合 JSON-LD `VideoObject` 与 OpenGraph 提取标题、封面、时长、发布日期与标签。 |
-| **不可信 HTML 输入防护（SSRF / DoS）** | 独立零依赖 `_mrds_parser.py` 限制 JSON 体积、嵌套深度、节点数与字段范围；仅接受公网 HTTP/HTTPS 媒体与封面 URL，显式拒绝 `localhost`、`.local` 及私网/回环 IP。 |
-| **本地安装器最小权限与防伪造** | 后端仅绑定 `127.0.0.1` 随机空闲端口，强制校验 `Host` 与单次随机 `X-Token`；下载 Captae 时强制核对官方 `SHA256SUMS.txt`；窗口关闭后自动退出进程。 |
+| **域名轮换识别与无误伤** | 窄匹配 `http(s)://<host>/(archives\|video)/<6位数字>`，拉取页面后二次校验 `dplayer` + `data-config` + `data-video_id`/`data-media_id` 指纹。只有**页面成功下载且确认不是目标页**时才移交其他内置提取器或 Generic；页面下载失败直接抛出原始错误，不再二次请求。 |
+| **站点 PoW 反爬** | 识别 `mdv=` + `sha256` + `reload(` 特征挑战页并本地求解 12-bit SHA-256 PoW，写入 `mdv` Cookie 重试并实例级缓存；拒绝把含播放器配置的页面误判为 PoW 页。 |
+| **CDN 缓存与 `auth_key` 过期** | `_cache_bust()` 在保留原 query 与 fragment 的前提下替换/追加 `t` 参数强制回源（`norefresh` 可关）。页面拉流首次不完整时会清上一轮错误并重新抓页重试一次。 |
+| **编码选择（`h264` / `h265`）** | `_extract_m3u8_formats` 默认会在 `m3u8_id` 后追加码率后缀生成 `h264-1000` 之类的 ID；本插件重写成干净的 `h264` / `h265`（多变体依次加序号并去重），同时保留 H.264 `preference=0`、H.265 `preference=-1`，因此 `-f h264` / `-f h265` 精确命中，默认仍优先 H.264。 |
+| **m3u8 与 Referer / TLS 指纹** | 提取清单时携带页面 `Referer` 与可用的 `ImpersonateTarget`（透传给下载器），`--impersonate` 参数可覆盖默认 `chrome`；遇到本地 `curl_cffi` 证书路径错误时按上文规则自动回退。 |
+| **多视频与元数据** | 扫描全部 `div.dplayer`：单视频返回单条目，多视频输出 `multi_video` 播放列表；结合 JSON-LD `VideoObject` 与 OpenGraph 提取标题、封面、时长、发布时间与标签。 |
+| **SSRF / DoS 解析边界（如实边界）** | 纯标准库 `_mrds_parser.py` 限制输入规模（HTML ≤ 8MB、JSON-LD ≤ 64 块且总量 ≤ 4MB、BFS 队列节点上限 10 万、`description` ≤ 2000 字符、`tags` ≤ 32 条×80 字符）；媒体/封面仅接受公网 HTTP/HTTPS URL，拒绝私网/回环/非全局 IP、`localhost`/`.local`、IPv4 非标准写法（纯整数、短格式 `127.1`、十六进制、八进制）、IPv4-mapped IPv6 私网地址、IPv6 zone id 与尾点变体，重复 `video_id` 自动去冲突。**注意：这是字面主机/IP 层过滤，不替代下载器层面的 DNS 解析与重定向目标校验。** |
+| **安装器权限与进程边界** | 后端仅绑定 `127.0.0.1` 随机端口，校验 `Host` 与一次性随机 `X-Token`；POST JSON 限制 64KB，自定义测试链接经协议与长度校验；下载 Captae 强制核对 `SHA256SUMS.txt`（精确按文件名匹配，`*` 前缀兼容）与安装包大小上限，采用临时文件原子替换。GUI 识别与重启只针对 `captae-desktop`（不含 `captae` CLI sidecar），关闭窗口或调 `/api/quit` 后服务自动退出。 |
+
+### 安装 Captae 的跨平台真实行为
+
+| 平台 | 自动选包与安装行为 | 失败兜底 |
+|---|---|---|
+| **Windows** | 选择官方 Windows `.exe` 安装包，校验 SHA-256 后运行官方安装向导（可能弹 SmartScreen，点「更多信息 → 仍要运行」） | 保留安装包或给出明确错误，不谎报成功 |
+| **macOS** | 严格区分 Apple Silicon（`arm64` / `aarch64` `.dmg`）与 Intel（`x86_64` `.dmg` / 通用包），只下匹配架构的 dmg；挂载只读 dmg → 复制 `Captae.app` 到 `/Applications`（不可写则 `~/Applications`）→ 卸载挂载。若官方 Release 只有 arm64 dmg，Intel Mac 会明确报错而不是装错架构 | 若复制失败会把 dmg 放到 `~/Downloads` 并提示手动拖入「应用程序」 |
+| **Linux** | 优先匹配 CPU 架构的 `AppImage`（`x86_64` 或 `arm64`），装入 `~/.local/share/captae/Captae.AppImage` 并赋予执行权限、写入 `~/.local/share/applications/captae.desktop` 应用菜单入口；只有 `.deb` 时复制到 `~/Downloads` 并尝试 `pkexec apt-get install`，无 `pkexec` 或失败时给出可直接复制的 `sudo apt install "<路径>"` 命令提示 | 绝不给 arm64 机器下发 `amd64.deb`；找不到匹配架构包时如实报错 |
+
+版本号读取同样按平台正规来源获取：macOS 读 `Info.plist`、Windows 读卸载注册表 `DisplayVersion` 或程序版本信息、AppImage 解析文件名版本号、Linux 包查询 `dpkg-query`（因为 Captae CLI 本身不支持 `--version` 命令）。判断“已安装 Captae”面向桌面 GUI；`cliPath` 单独返回供 `captae probe` 调用。插件“是否为最新”同时比对 `mrds66.py` 和 `_mrds_parser.py` 两个文件的 SHA-256。
 
 <details>
-<summary>🗂 <b>查看仓库目录结构</b></summary>
+<summary>🗂 <b>仓库目录结构与测试</b></summary>
 
 ```text
 yt-dlp-mrds66/
-├── 一键安装.bat                      # Windows 唯一入口：拉起本地后端并打开独立安装窗口
+├── 一键安装.bat                      # Windows 入口：拉起本地后端并打开安装窗口
+├── pyproject.toml                    # 包元数据（version 1.0.1，Python >= 3.11）
 ├── installer/
-│   ├── core.ps1                      # Windows 环境探测、下载校验、安装与卸载核心逻辑
-│   ├── server.ps1                    # Windows 本地回环 HTTP 服务（零外部依赖）
+│   ├── core.ps1                      # Windows PowerShell 5.1 兼容核心（含 UTF-8 BOM）
+│   ├── server.ps1                    # Windows 本地回环 HTTP 服务
 │   ├── server.py                     # macOS / Linux 本地回环 HTTP 服务（纯标准库）
 │   ├── install.sh                    # macOS / Linux 启动脚本
-│   └── ui/                           # 图形安装器前端（index.html / style.css / app.js）
+│   └── ui/                           # 前端（index.html / style.css / app.js）
+├── scripts/
+│   └── build_release.py              # 本地/CI 可复现构建 plugin zip、portable zip、wheel/sdist 与 SHA256SUMS
 ├── yt_dlp_plugins/extractor/
-│   ├── mrds66.py                     # Mrds66IE 提取器（回源、impersonation、重试与移交）
+│   ├── mrds66.py                     # Mrds66IE 提取器（PoW 解题、选流规范化、重试与移交）
 │   └── _mrds_parser.py               # 纯标准库 HTML / JSON-LD / DPlayer 安全解析器
-└── tests/                            # 43 项离线单元测试 + 联网集成测试
+├── tests/                            # 108 项离线测试（另有 1 项默认跳过的联网集成测试）
+│   ├── test_parser.py                # SSRF / 非标准 IP / 解析规模边界 / 字段截断与 ID 冲突
+│   ├── test_urls.py                  # URL 匹配与非目标链接
+│   ├── test_extractor.py             # PoW 解题与重试、h264/h265 选流回退、curl 77 回退、提取器参数
+│   ├── test_installer.py             # 选包架构匹配、GUI/CLI 隔离、HTTP API 安全与 PS 5.1 安装端到端
+│   └── test_integration.py           # 默认跳过，设 MRDS66_INTEGRATION=1 才跑真实站点
+└── .github/workflows/
+    ├── test.yml                      # Windows / macOS / Ubuntu × Python 3.11–3.14 测试矩阵 + 脚本检查
+    └── release.yml                   # tag 触发自动打包发版（带版本一致性校验）
 ```
 
 </details>
@@ -192,23 +234,25 @@ yt-dlp-mrds66/
 
 ## ❓ 常见问题
 
-> [!IMPORTANT]
-> **装完插件后 Captae 还是提示不支持该链接？**  
-> Captae 会在内存中缓存 10 分钟域名探测结果。请直接在安装器里点**「重启 Captae」**，或从系统托盘**彻底退出 Captae** 后重新打开（只关窗口会缩到托盘，不会清缓存）。
-
-- **安装 Captae 时 Windows 弹出蓝色「已保护你的电脑」怎么办？**  
-  开源版 Captae 暂未购买商业代码签名证书，本安装器已在下载阶段强制核对官方 `SHA256SUMS.txt`。在蓝色弹框点击 **「更多信息」→「仍要运行」** 即可。
+- **装完插件后 Captae 还是提示不支持该链接？**  
+  先确认你重启的是 **Captae 桌面 GUI**（关主窗口往往会缩到系统托盘，不等于退出 GUI；可直接用安装器里的「重启 Captae」按钮，它会等桌面进程真正重新出现才报成功）。插件探测在 Captae 桌面端通常每次起新 yt-dlp 进程加载用户插件目录，失败结果不会写入桌面 10 分钟成功缓存——所以如果重启后仍失败，多半是**测试链接失效、目标站 PoW 频控或网络未走代理**，请在安装器里换一个当前可访问的文章链接再点「测试链接」。
+- **为什么在线验证显示黄色警告（warn）而不是绿色？**  
+  安装器会先用 `yt-dlp --dump-single-json` 检查返回结果的 `extractor_key` 是否为 `Mrds66`：若 JSON 确认加载了插件但页面/流拉不下来（如 403 频控、域名失效），只会标黄色警告并说明原因，不会假装绿色成功，也不会再误报成“插件没被加载”让你反复重启 Captae。
+- **为什么 `-F` 显示的清晰度是 `unknown`，或者下载下来是 `1280x960`？**  
+  页面内嵌的是媒体级 m3u8 播放列表（非主清单），部分码率/分辨率元信息需在拉流时才确定，属于正常现象。
 - **为什么 `yt-dlp --list-extractors` 里找不到 `Mrds66`？**  
-  yt-dlp 的第三方插件不会列在该静态输出中；运行 `yt-dlp --verbose --simulate <链接>` 看到 `Extractor Plugins: Mrds66IE` 即表示加载成功。
+  yt-dlp 的第三方插件不会出现在该静态列表中；运行 `yt-dlp --verbose --simulate <链接>` 看到 `Extractor Plugins: Mrds66IE` 即表示加载成功。
 - **为什么同时用过 `pip` 和安装器后，改插件代码不生效？**  
   yt-dlp 会优先加载用户插件目录里的副本，旧副本会覆盖 `pip` 安装包；建议只保留一种安装方式。
+- **Linux/macOS 下中文 `core.ps1` 或脚本编码问题？**  
+  Windows 的 `core.ps1` / `server.ps1` 均以 **UTF-8 with BOM** 保存，确保 Windows PowerShell 5.1 不会按 GBK 误读中文；macOS / Linux 走的是纯 Python 标准库的 `installer/server.py`，无此编码问题。
 
 ---
 
 ## ⚖️ 免责声明与作者
 
 > [!CAUTION]
-> - 本项目为纯粹的**开源技术解析研究工具**，仅解析公开页面中的标准播放器配置与 HLS 清单，**不包含任何绕过登录鉴权、付费墙或 DRM 数字版权保护的功能**。
+> - 本项目为纯粹的**开源技术解析研究工具**，仅解析公开页面中的标准播放器配置与 HLS 清单，**不包含任何绕过登录鉴权、付费墙或 DRM 数字版权保护的功能**。PoW 处理仅为自动执行页面公开 JS 原本要求的本地工作量证明计算。
 > - 本项目与每日大赛及任何站点运营方均无关联，不提供、不托管、不索引也不分发任何音视频内容。
 > - 请仅用于个人学习交流或保存您拥有合法权限的资源，并严格遵守当地法律法规及网站服务条款；因违规使用产生的后果由使用者自行承担。
 

@@ -4,6 +4,7 @@
 (() => {
   const TOKEN = document.querySelector('meta[name="mrds-token"]').content;
   const $ = (id) => document.getElementById(id);
+  let customProbeUrl = '';
 
   const ICONS = {
     sun: '<svg class="ico-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
@@ -252,11 +253,18 @@
       card.dataset.tone = 'accent';
       tag.className = 'state-pill';
       tag.textContent = p.installed ? '插件已预装 · 推荐安装下载器' : '新手一键方案';
+      const isWin = state.os === 'win';
+      const isMac = state.os === 'mac';
       $('heroTitle').textContent = p.installed ? '插件已就位，再装一个 Captae 就能用' : '还没检测到下载器，推荐一键装好 Captae 和插件';
-      $('heroSub').textContent = '自动从官方源下载并做 SHA256 校验，弹出的安装向导一路点「下一步」即可，装完自动配置插件。';
+      $('heroSub').textContent = isWin
+        ? '自动下载 x64 官方安装包并校验 SHA256，弹出安装向导完成后自动写入插件并验证。'
+        : isMac
+          ? '自动下载匹配芯片架构的 Captae dmg、校验 SHA256 并装入应用程序目录（无需手动拖拽），随后写入插件。'
+          : '自动下载匹配架构的官方包并校验 SHA256：优先把 AppImage 安装到用户目录（无需管理员权限）并创建菜单入口，随后写入插件。';
+      const installStep = isWin ? '完成官方安装向导' : isMac ? '安装到应用程序目录' : '安装 AppImage 到用户目录';
       body.replaceChildren(
         h('div', { class: 'stack' },
-          flowList(['下载并校验 Captae', '完成官方安装向导', '写入每日大赛插件', '自动验证生效']),
+          flowList(['下载并校验 Captae', installStep, '写入每日大赛插件', '自动验证生效']),
           primaryCta('download', '一键安装 Captae + 每日大赛插件', '约 1 分钟', () => runJob('install-captae')),
         ),
       );
@@ -325,14 +333,37 @@
     if (state.captae.installed) {
       items.push(h('div', { class: 'guide-item' },
         h('strong', { text: '在 Captae 中使用' }),
-        h('span', { class: 'muted', text: '直接复制 mrds66.com 的帖子链接粘贴进 Captae 即可。刚装好插件若提示不支持，点一下「重启 Captae」就会生效。' }),
+        h('span', { class: 'muted', text: '复制当前可访问的 mrds66 帖子链接粘贴进 Captae 即可。刚装好插件若提示不支持，可点下方按钮重启 Captae 桌面进程（只重启窗口程序，不动后台服务）。' }),
       ));
     }
     if (state.ytdlp.installed) {
       items.push(h('div', { class: 'guide-item' },
         h('strong', { text: '在 yt-dlp 命令行中使用' }),
         copyCmdRow('yt-dlp "粘贴 mrds66 视频链接"'),
-        h('span', { class: 'muted small', text: '想先看可选画质可加 -F 参数，例如 yt-dlp -F "链接"。' }),
+        h('span', { class: 'muted small', text: '用 -F 查看格式列表（应能看到 h264 与 h265），也可直接用 -f h264 或 -f h265 选流。' }),
+      ));
+    }
+    if (state.plugin.installed) {
+      const input = h('input', {
+        class: 'probe-input',
+        type: 'url',
+        placeholder: 'https://…/archives/123456/ （当前能打开的帖子或镜像链接）',
+      });
+      input.value = customProbeUrl;
+      input.addEventListener('input', () => { customProbeUrl = input.value.trim(); });
+      const btn = h('button', { class: 'mini-btn', type: 'button', text: '测试链接' });
+      btn.addEventListener('click', () => {
+        const u = input.value.trim();
+        if (u && !/^https?:\/\/[^\s]{1,2000}$/i.test(u)) {
+          return toast('请输入以 http:// 或 https:// 开头的合法链接');
+        }
+        customProbeUrl = u;
+        runJob('verify', u);
+      });
+      items.push(h('div', { class: 'guide-item' },
+        h('strong', { text: '指定链接测试（可选）' }),
+        h('div', { class: 'cmd-row' }, input, btn),
+        h('span', { class: 'muted small', text: '主站域名常换；测试链接留空会自动尝试内置候选链接，填入自定义链接则直接测该地址。' }),
       ));
     }
     return h('div', { class: 'guide-box' }, items);
@@ -462,7 +493,7 @@
   const stepEls = new Map();
   let totalSteps = 1;
 
-  async function runJob(action) {
+  async function runJob(action, probeUrl = '') {
     if (busy) return;
     busy = true;
     const titles = {
@@ -495,7 +526,8 @@
 
     let id;
     try {
-      const r = await api('/api/run', { method: 'POST', body: JSON.stringify({ action }) });
+      const body = probeUrl ? { action, probeUrl } : { action };
+      const r = await api('/api/run', { method: 'POST', body: JSON.stringify(body) });
       if (!r.ok) throw new Error(r.error || '无法启动任务');
       id = r.id;
     } catch (e) {
@@ -547,7 +579,7 @@
       holder.replaceWith(dot);
     }
     if (msg != null) el.querySelector('.s-msg').textContent = msg;
-    if (sid === 'captae-setup' && state?.os === 'win') {
+    if ((sid === 'captae-install' || sid === 'captae-setup') && state?.os === 'win') {
       $('smartTip').hidden = st !== 'run';
     }
   }
@@ -622,18 +654,18 @@
 
     const copyMap = {
       'install-plugin': {
-        ok: ['插件安装完成', '每日大赛插件已写入共用目录并通过验证。'],
-        warn: ['插件已装好，但有一项提示', '通常是网络波动或需要重启 Captae，展开日志可看详情。'],
+        ok: ['插件安装完成', '每日大赛插件已写入共用目录并通过在线解析验证。'],
+        warn: ['插件已装好，在线验证有提示', '若提示链接 403/503 或未返回流，通常是测试链接失效或当前网络被拦截；可在下方「指定链接测试」填入当前能打开的链接复检。'],
         fail: ['插件安装未完成', errMsg || '下方日志里有具体报错，可以直接重试。'],
       },
       'install-captae': {
         ok: ['Captae 与插件全部装好', '桌面端下载器和每日大赛插件已就绪，可以直接用了。'],
-        warn: ['基本就绪，还差最后一步确认', '如果你刚打开安装包，完成安装后返回首页点「重新检测」即可。'],
-        fail: ['安装未能完成', errMsg || '可能是网络中断或中途取消了安装向导，随时可以重试。'],
+        warn: ['基本就绪，有一项提醒待确认', '可查看下方步骤日志确认是安装向导未完成还是在线测试链接不可用；随后可点「立即打开 Captae」直接测试。'],
+        fail: ['安装未能完成', errMsg || '可能是网络中断或下载校验失败，随时可以重试。'],
       },
       verify: {
-        ok: ['连通性体检通过', '插件已正确加载，可以正常识别 mrds66.com。'],
-        warn: ['体检有提醒项', '插件文件已存在，但在线探测未全部通过，可看下方日志。'],
+        ok: ['连通性体检通过', '插件已正确加载，并成功识别测试链接。'],
+        warn: ['体检有提醒项', '插件文件已存在，但测试链接未全部通过在线解析；若是域名轮换或网络拦截，可在下方填入当前可用链接再测。'],
         fail: ['体检未通过', errMsg || '请先确认插件已安装，再查看下方日志。'],
       },
       uninstall: {
@@ -709,7 +741,7 @@
     const btns = $('resultBtns');
     if (st === 'fail') {
       btns.replaceChildren(
-        h('button', { class: 'btn primary', type: 'button', text: '重新尝试', onclick: () => runJob(action) }),
+        h('button', { class: 'btn primary', type: 'button', text: '重新尝试', onclick: () => runJob(action, customProbeUrl) }),
         h('button', { class: 'btn', type: 'button', text: '返回首页', onclick: scan }),
       );
     } else {
