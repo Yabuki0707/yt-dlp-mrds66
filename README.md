@@ -217,7 +217,7 @@ yt-dlp-mrds66/
 ├── yt_dlp_plugins/extractor/
 │   ├── mrds66.py                     # Mrds66IE 提取器（PoW 解题、选流规范化、重试与移交）
 │   └── _mrds_parser.py               # 纯标准库 HTML / JSON-LD / DPlayer 安全解析器
-├── tests/                            # 108 项离线测试（另有 1 项默认跳过的联网集成测试）
+├── tests/                            # 109 项离线测试（另有 1 项默认跳过的联网集成测试）
 │   ├── test_parser.py                # SSRF / 非标准 IP / 解析规模边界 / 字段截断与 ID 冲突
 │   ├── test_urls.py                  # URL 匹配与非目标链接
 │   ├── test_extractor.py             # PoW 解题与重试、h264/h265 选流回退、curl 77 回退、提取器参数
