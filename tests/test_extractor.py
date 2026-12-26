@@ -293,7 +293,8 @@ def test_m3u8_curl_ca_path_error_falls_back() -> None:
     with YoutubeDL({'quiet': True, 'no_warnings': True}) as ydl:
         ie = Mrds66IE(ydl)
         with patch.object(ie, '_fetch_page', return_value=(200, _page_html())), \
+                patch.object(ie, '_chrome_impersonation', return_value='fake-impersonate-target'), \
                 patch.object(ie, '_extract_m3u8_formats', side_effect=fake_m3u8):
             info = ie._real_extract(PAGE_URL)
     assert info['formats'] and all('impersonate' not in f for f in info['formats'])
-    assert len(seen_ext) == 3  # h264 impersonated (fail) -> h264 plain (ok) -> h265 plain (ok)
+    assert seen_ext == ['fake-impersonate-target', None, None]  # h264 impersonated fail -> h264 plain ok -> h265 plain ok
