@@ -397,3 +397,18 @@ def test_build_release_zip_layouts(tmp_path, monkeypatch) -> None:
         assert 'yt-dlp-mrds66/installer/core.ps1' in names
         assert 'yt-dlp-mrds66/yt_dlp_plugins/extractor/_mrds_parser.py' in names
         assert not any('__pycache__' in n or n.endswith('.pyc') for n in names)
+
+
+def test_manage_launch_mac_app_bundle_uses_open(tmp_path, monkeypatch) -> None:
+    bundle = tmp_path / 'Captae.app'
+    gui = bundle / 'Contents' / 'MacOS' / 'captae-desktop'
+    gui.parent.mkdir(parents=True)
+    gui.write_bytes(b'bin')
+    monkeypatch.setattr(srv, 'get_os_tag', lambda: 'mac')
+    monkeypatch.setattr(srv, 'find_captae_gui', lambda: str(gui))
+    states = iter([False, True])
+    monkeypatch.setattr(srv, 'is_captae_running', lambda: next(states, True))
+    with patch.object(srv.subprocess, 'Popen') as popen:
+        ok, err = srv.manage_captae_launch(restart=False)
+    assert ok is True and not err
+    assert popen.call_args.args[0] == ['open', str(bundle)]

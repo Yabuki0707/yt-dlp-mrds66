@@ -444,9 +444,8 @@ def manage_captae_launch(restart: bool = False, wait_seconds: float = 8.0) -> tu
 
     devnull = open(os.devnull, "wb")  # noqa: SIM115 - closed by child spawn lifetime via Popen close
     try:
-        if tag == "mac":
-            bundle = _mac_app_bundle(gui)
-            cmd = ["open", str(bundle)] if bundle else ["open", "-a", "Captae"]
+        if tag == "mac" and _mac_app_bundle(gui):
+            cmd = ["open", str(_mac_app_bundle(gui))]
             subprocess.Popen(cmd, stdout=devnull, stderr=devnull, close_fds=True)
         else:
             kwargs: dict = {"cwd": str(Path(gui).parent), "stdout": devnull, "stderr": devnull, "close_fds": True}
