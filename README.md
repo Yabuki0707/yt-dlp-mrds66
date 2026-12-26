@@ -41,14 +41,13 @@
 ---
 
 > [!IMPORTANT]
-> **关于 `v1.0.0` 旧一键安装包**：`v1.0.0` 便携包里的安装器存在旧版问题（GUI 与 CLI 进程判断混淆、部分平台 Captae 选包与安装路径错误、验证逻辑误报等），**不建议新用户使用 `v1.0.0` 旧便携包**。
-> 请直接下载 **[最新 main 源码包](https://github.com/Yabuki0707/yt-dlp-mrds66/archive/refs/heads/main.zip)**（解压后运行根目录 `一键安装.bat`），或在 **[Releases 页](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest)** 获取基于新版安装器构建的 `v1.0.1+` 发行包。纯插件 zip 不依赖安装器，手动解压到插件目录即可。
+> **关于 `v1.0.0` 旧一键安装包**：`v1.0.0` 便携包里的安装器存在旧版问题（GUI 与 CLI 进程判断混淆、部分平台 Captae 选包与安装路径错误、验证逻辑误报等），请勿再下载使用 `v1.0.0`。请直接下载 **[v1.0.1 便携安装包（portable.zip）](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.1/yt-dlp-mrds66-v1.0.1-portable.zip)**，或前往 **[Releases 页](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest)** 获取后续版本。
 
 ## 🚀 快速上手
 
 ### 方式 A：图形安装器（推荐）
 
-1. 下载 **[`main.zip` 源码包](https://github.com/Yabuki0707/yt-dlp-mrds66/archive/refs/heads/main.zip)** 或最新 Release 的 `yt-dlp-mrds66-v<版本>-portable.zip`，完整解压。
+1. 下载 **[`yt-dlp-mrds66-v1.0.1-portable.zip`](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/download/v1.0.1/yt-dlp-mrds66-v1.0.1-portable.zip)**（最新版本也可在 [Releases 页](https://github.com/Yabuki0707/yt-dlp-mrds66/releases/latest) 获取），完整解压。
 2. 启动安装器：
    - **Windows**：双击根目录 **`一键安装.bat`**（使用系统自带 Windows PowerShell 5.1，无需装 Python）。
    - **macOS / Linux**：在解压目录终端运行 `bash installer/install.sh`（使用系统 `python3`，仅依赖 Python 标准库，建议 Python 3.11+）。
